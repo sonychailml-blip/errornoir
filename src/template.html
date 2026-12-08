@@ -566,8 +566,7 @@ a.rel:hover .cv{transform:translateY(-4px) rotate(-1deg)}
 
 /* фото-подложка блока «На сцене» — только за верхней частью: сколько бы ни было афиш, фото не растягивается */
 .live{position:relative;isolation:isolate;background:#120e0d}
-.live::before{content:"";position:absolute;left:0;right:0;top:0;height:min(100%,max(100svh,980px));z-index:-1;background:linear-gradient(rgba(18,14,13,.82),rgba(18,14,13,.94)),var(--lp) 50% 40%/cover;-webkit-mask:linear-gradient(#000 70%,transparent);mask:linear-gradient(#000 70%,transparent)}
-@media(max-width:900px){.live::before{height:min(100%,1500px)}}
+.live::before{content:"";position:absolute;left:0;right:0;top:0;height:var(--lph,100%);z-index:-1;background:linear-gradient(rgba(18,14,13,.82),rgba(18,14,13,.94)),var(--lp) 50% 40%/cover;-webkit-mask:linear-gradient(#000 88%,transparent);mask:linear-gradient(#000 88%,transparent)}
 </style></head><body><svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="st4" viewBox="-10 -10 20 20"><path d="M0,-10 L1.6,-1.6 L10,0 L1.6,1.6 L0,10 L-1.6,1.6 L-10,0 L-1.6,-1.6Z"/></symbol>
 <symbol id="st8" viewBox="-10 -10 20 20"><path d="M0,-10 L1.4,-3.4 L7,-7 L3.4,-1.4 L10,0 L3.4,1.4 L7,7 L1.4,3.4 L0,10 L-1.4,3.4 L-7,7 L-3.4,1.4 L-10,0 L-3.4,-1.4 L-7,-7 L-1.4,-3.4Z"/></symbol>
@@ -694,6 +693,7 @@ const w=document.createElement('div');w.className='screen has playing';w.appendC
 document.addEventListener('click',e=>{const s=e.target.closest&&e.target.closest('.screen[data-yt],.screen[data-vimeo],.screen[data-file]');if(s)embed(s);
 const t=e.target.closest&&e.target.closest('.vt');if(t){const tp=document.getElementById('vt-'+t.dataset.vi),m=document.getElementById('vmain');if(tp&&m){m.innerHTML=tp.innerHTML;document.querySelectorAll('.vt').forEach(x=>x.classList.toggle('on',x===t));m.scrollIntoView({behavior:'smooth',block:'center'});const sc=m.querySelector('.screen');if(sc&&sc.dataset)embed(sc);}}
 const mb=e.target.closest&&e.target.closest('.mbio-more');if(mb){const c=mb.closest('.mcard');const o=c.classList.toggle('open');mb.textContent=o?mb.dataset.less:mb.dataset.more;}});
+{const lv=document.getElementById('live');if(lv){const fix=()=>{if(lv.querySelector('.wall.all'))return;lv.style.removeProperty('--lph');lv.style.setProperty('--lph',lv.offsetHeight+'px');};fix();addEventListener('resize',fix);addEventListener('load',fix);}}
 document.querySelectorAll('.wallmore').forEach(b=>b.addEventListener('click',()=>{const w=b.previousElementSibling,o=w.classList.toggle('all');b.textContent=o?b.dataset.less:b.dataset.more+' ('+w.children.length+')';if(!o)w.scrollIntoView({behavior:'smooth',block:'start'});}));
 // ролики со съёмок: загруженное видео играет прямо в карточке
 document.querySelectorAll('.reel[data-src]').forEach(r=>r.addEventListener('click',()=>{let v=r.querySelector('video');if(!v){v=document.createElement('video');v.src=r.dataset.src;v.playsInline=true;v.controls=true;r.appendChild(v);r.classList.add('on');}v.paused?v.play():v.pause();}));
