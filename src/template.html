@@ -495,6 +495,45 @@ a.rel:hover .cv{transform:translateY(-4px) rotate(-1deg)}
 .foot .fnote a{color:var(--gold)}
 @media(max-width:900px){.cust .cg{grid-template-columns:minmax(0,1fr)}.cust .cg.rev .cimg{order:0}}
 @media(max-width:600px){.mgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.mcard h3{font-size:23px}.mcard .mbio{font-size:16px}.xs{padding-block:72px}.gal{columns:2 140px;column-gap:10px}.gal button{margin-bottom:10px}.vl{grid-template-columns:repeat(2,minmax(0,1fr))}.vt b{font-size:16px}.rgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.rel b{font-size:21px}}
+
+/* ===== карточки на бумаге: афиша, цитаты, форма ===== */
+.gig,.q,.bform{position:relative;border:0!important;color:var(--ink);
+ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .32 0 0 0 0 .2 0 0 0 0 .1 0 0 0 .26 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E"),radial-gradient(ellipse 120% 90% at 30% 12%,#F5E3C2 0,#E8C99A 42%,#D6AA73 100%)!important;
+ box-shadow:inset 0 0 70px rgba(120,62,18,.38),0 0 0 1px #1d0403,0 0 0 7px var(--red),0 0 0 8px #1d0403,0 0 0 10px rgba(227,177,75,.45),0 34px 80px rgba(0,0,0,.7)!important}
+.gig::before,.q::before,.bform::before{content:""!important;position:absolute!important;inset:10px!important;border:1px solid rgba(18,14,13,.8)!important;outline:1px solid rgba(18,14,13,.38);outline-offset:-5px;pointer-events:none;display:block!important;width:auto!important;height:auto!important;margin:0!important;background:none!important}
+.gig::after,.q::after,.bform::after{content:"";position:absolute;inset:3px;pointer-events:none;
+ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-10 -10 20 20'%3E%3Cpath d='M0-10L1.6-1.6 10 0 1.6 1.6 0 10-1.6 1.6-10 0-1.6-1.6Z' fill='%23120E0D'/%3E%3Ccircle r='1.6' fill='%23A8160F'/%3E%3C/svg%3E") left top/15px no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-10 -10 20 20'%3E%3Cpath d='M0-10L1.6-1.6 10 0 1.6 1.6 0 10-1.6 1.6-10 0-1.6-1.6Z' fill='%23120E0D'/%3E%3Ccircle r='1.6' fill='%23A8160F'/%3E%3C/svg%3E") right top/15px no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-10 -10 20 20'%3E%3Cpath d='M0-10L1.6-1.6 10 0 1.6 1.6 0 10-1.6 1.6-10 0-1.6-1.6Z' fill='%23120E0D'/%3E%3Ccircle r='1.6' fill='%23A8160F'/%3E%3C/svg%3E") left bottom/15px no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-10 -10 20 20'%3E%3Cpath d='M0-10L1.6-1.6 10 0 1.6 1.6 0 10-1.6 1.6-10 0-1.6-1.6Z' fill='%23120E0D'/%3E%3Ccircle r='1.6' fill='%23A8160F'/%3E%3C/svg%3E") right bottom/15px no-repeat}
+.gig .cs{display:none}
+/* афиша */
+.gig{padding:clamp(34px,4.4vw,54px) clamp(30px,4vw,50px)!important;text-align:center}
+.gig .mono{letter-spacing:.3em}
+.gig b{margin:10px 0 4px!important}
+.gig b::after{content:"";display:block;height:16px;margin:16px auto 6px;max-width:240px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 16'%3E%3Cg fill='none' stroke='%23120E0D' stroke-opacity='.7'%3E%3Cpath d='M6 8h92M142 8h92'/%3E%3Cpath d='M30 5h60M150 11h60' stroke-opacity='.35'/%3E%3C/g%3E%3Cpath d='M120 0l7 8-7 8-7-8z' fill='%23A8160F'/%3E%3Cpath d='M106 8l3-3 3 3-3 3zM128 8l3-3 3 3-3 3z' fill='%23120E0D'/%3E%3C/svg%3E") center/contain no-repeat}
+.gig ol{border-top:0!important;text-align:left;margin-top:8px!important}
+.gig li{border-bottom:1px dashed rgba(18,14,13,.35)!important}
+.gig li:last-child{border-bottom:0!important}
+.gig li time{font-weight:500;letter-spacing:.12em;text-transform:uppercase}
+/* цитаты: как карты колоды */
+.qgrid{gap:clamp(26px,3vw,40px)!important}
+.q{display:flex;flex-direction:column;align-items:center;text-align:center;padding:clamp(40px,3.6vw,52px) clamp(28px,2.8vw,40px) clamp(32px,3vw,42px)!important;min-height:300px}
+.q blockquote{font-size:clamp(20px,1.6vw,23px)!important;line-height:1.5!important;font-style:italic}
+.q blockquote::before{content:"";display:block;width:34px;height:34px;margin:0 auto 18px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-10 -10 20 20'%3E%3Cpath d='M0-10L1.6-1.6 10 0 1.6 1.6 0 10-1.6 1.6-10 0-1.6-1.6Z' fill='%23120E0D'/%3E%3Ccircle r='1.6' fill='%23A8160F'/%3E%3C/svg%3E") center/contain no-repeat;font-size:0}
+.q figcaption{margin-top:auto!important;padding-top:24px;width:100%;position:relative}
+.q figcaption::before{content:"";display:block;height:16px;max-width:200px;margin:0 auto 14px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 16'%3E%3Cg fill='none' stroke='%23120E0D' stroke-opacity='.7'%3E%3Cpath d='M6 8h92M142 8h92'/%3E%3Cpath d='M30 5h60M150 11h60' stroke-opacity='.35'/%3E%3C/g%3E%3Cpath d='M120 0l7 8-7 8-7-8z' fill='%23A8160F'/%3E%3Cpath d='M106 8l3-3 3 3-3 3zM128 8l3-3 3 3-3 3z' fill='%23120E0D'/%3E%3C/svg%3E") center/contain no-repeat}
+.q figcaption b{font:600 22px/1.15 var(--d)!important;letter-spacing:0;color:var(--ink);word-spacing:-.12em}
+.q figcaption a{color:var(--red);text-decoration:none;border-bottom:1px solid rgba(168,22,15,.4)}
+.q figcaption a:hover{border-bottom-color:var(--red)}
+/* форма: письмо */
+.bform{padding:clamp(54px,5vw,66px) clamp(30px,3.8vw,50px) clamp(34px,3.6vw,46px)!important}
+.bform>label:first-of-type{margin-top:4px}
+.bform::after{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 16'%3E%3Cg fill='none' stroke='%23120E0D' stroke-opacity='.7'%3E%3Cpath d='M6 8h92M142 8h92'/%3E%3Cpath d='M30 5h60M150 11h60' stroke-opacity='.35'/%3E%3C/g%3E%3Cpath d='M120 0l7 8-7 8-7-8z' fill='%23A8160F'/%3E%3Cpath d='M106 8l3-3 3 3-3 3zM128 8l3-3 3 3-3 3z' fill='%23120E0D'/%3E%3C/svg%3E") center 26px/200px 16px no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-10 -10 20 20'%3E%3Cpath d='M0-10L1.6-1.6 10 0 1.6 1.6 0 10-1.6 1.6-10 0-1.6-1.6Z' fill='%23120E0D'/%3E%3Ccircle r='1.6' fill='%23A8160F'/%3E%3C/svg%3E") left top/15px no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-10 -10 20 20'%3E%3Cpath d='M0-10L1.6-1.6 10 0 1.6 1.6 0 10-1.6 1.6-10 0-1.6-1.6Z' fill='%23120E0D'/%3E%3Ccircle r='1.6' fill='%23A8160F'/%3E%3C/svg%3E") right top/15px no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-10 -10 20 20'%3E%3Cpath d='M0-10L1.6-1.6 10 0 1.6 1.6 0 10-1.6 1.6-10 0-1.6-1.6Z' fill='%23120E0D'/%3E%3Ccircle r='1.6' fill='%23A8160F'/%3E%3C/svg%3E") left bottom/15px no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-10 -10 20 20'%3E%3Cpath d='M0-10L1.6-1.6 10 0 1.6 1.6 0 10-1.6 1.6-10 0-1.6-1.6Z' fill='%23120E0D'/%3E%3Ccircle r='1.6' fill='%23A8160F'/%3E%3C/svg%3E") right bottom/15px no-repeat}
+.bform label{letter-spacing:.14em!important}
+.bform input,.bform textarea{background:transparent!important;border-bottom:1px solid rgba(18,14,13,.6)!important;padding:8px 2px!important;font-size:21px!important}
+.bform textarea{border:1px solid rgba(18,14,13,.45)!important;background:rgba(255,248,235,.25)!important;padding:10px 12px!important;margin-top:10px!important}
+.bform input:focus,.bform textarea:focus{outline:0!important;border-color:var(--red)!important;box-shadow:0 1px 0 var(--red)}
+.bform input::placeholder,.bform textarea::placeholder{color:rgba(18,14,13,.45);font-style:italic}
+.bform .tk{margin-top:14px}
+@media(max-width:600px){.q{min-height:0;padding:36px 26px 28px!important}.q blockquote::before{width:26px;height:26px;margin-bottom:12px}.gig,.bform{padding-left:26px!important;padding-right:26px!important}}
 </style></head><body><svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="st4" viewBox="-10 -10 20 20"><path d="M0,-10 L1.6,-1.6 L10,0 L1.6,1.6 L0,10 L-1.6,1.6 L-10,0 L-1.6,-1.6Z"/></symbol>
 <symbol id="st8" viewBox="-10 -10 20 20"><path d="M0,-10 L1.4,-3.4 L7,-7 L3.4,-1.4 L10,0 L3.4,1.4 L7,7 L1.4,3.4 L0,10 L-1.4,3.4 L-7,7 L-3.4,1.4 L-10,0 L-3.4,-1.4 L-7,-7 L-1.4,-3.4Z"/></symbol>
