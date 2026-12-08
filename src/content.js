@@ -1,6 +1,5 @@
 // Содержимое сайта Error Noir по умолчанию. Всё правится в админке (/admin) и хранится в KV под ключом "content".
 // Основной язык — английский: поле `key`. Русский перевод — поле `key_ru`; если оно пустое, на /ru показывается английский текст.
-const HB = 'https://errornoir.hearnow.com/witch';
 
 export const DEFAULT_CONTENT = {
   // Какие блоки показывать на сайте ('1' — показывать)
@@ -8,7 +7,7 @@ export const DEFAULT_CONTENT = {
 
   // Оформление: логотипы и иконка сайта (пусто — стандартные), полоса-объявление над первым экраном
   brand: { logo: '', logo_footer: '', favicon: '', hero_anim: '1', header_social: '1' },
-  announce: { text: 'New single Witch is out', text_ru: 'Вышел новый сингл Witch', link_label: 'Listen', link_label_ru: 'Слушать', url: HB },
+  announce: { text: 'New single Witch is out', text_ru: 'Вышел новый сингл Witch', link_label: 'Listen', link_label_ru: 'Слушать', url: '/listen' },
 
   // Порядок и подписи пунктов меню. Заполняется само (normMenu в worker.js), здесь пусто.
   menu: [],
@@ -27,14 +26,22 @@ export const DEFAULT_CONTENT = {
 
   stream: {
     text: 'Witch is out on all platforms', text_ru: 'Witch уже на всех площадках',
-    all_label: 'All platforms ↗', all_label_ru: 'Все площадки ↗',
-    all_url: HB,
+    all_label: 'All platforms →', all_label_ru: 'Все площадки →',
+    all_url: '/listen',
+    // страница «Все площадки» (/listen): обложка, название песни и ссылки
+    page_tag: 'Listen everywhere', page_tag_ru: 'Слушайте везде',
+    page_btn: 'Play', page_btn_ru: 'Слушать',
+    page_back: '← Error Noir', page_back_ru: '← Error Noir',
   },
+  // Площадки, где есть песня. strip: '1' — ещё и в красной полосе на главной; на странице «Все площадки» — все.
   platforms: [
-    { name: 'Spotify', url: HB },
-    { name: 'Apple Music', url: HB },
-    { name: 'YouTube Music', url: HB },
-    { name: 'Yandex Music', url: HB },
+    { name: 'Spotify', url: 'https://found.ee/Rpb6aY', strip: '1' },
+    { name: 'Apple Music', url: 'https://found.ee/C1ukMH', strip: '1' },
+    { name: 'YouTube', url: 'https://youtu.be/LX-eMs_y-z4', strip: '1' },
+    { name: 'Deezer', url: 'https://found.ee/DqrMWx', strip: '1' },
+    { name: 'Amazon Music', url: 'https://found.ee/9Yx6w5', strip: '' },
+    { name: 'iTunes', url: 'https://found.ee/O0oAKd', strip: '' },
+    { name: 'Pandora', url: 'https://found.ee/w3vDTk', strip: '' },
   ],
 
   single: {
@@ -48,7 +55,7 @@ export const DEFAULT_CONTENT = {
     f2_label: 'Video', f2_label_ru: 'Клип', f2: '31.10.2026',
     f3_label: 'Format', f3_label_ru: 'Формат', f3: 'Single', f3_ru: 'Сингл',
     btn_listen: 'Listen on all platforms', btn_listen_ru: 'Слушать на всех площадках',
-    listen_url: HB,
+    listen_url: '/listen',
     btn_video: 'Watch the video', btn_video_ru: 'Смотреть клип',
   },
 
@@ -61,7 +68,7 @@ export const DEFAULT_CONTENT = {
   news: [
     { date: 'Soon', date_ru: 'Скоро', title: 'Behind the scenes of Witch', title_ru: 'Как снимали Witch', text: 'How we shot the video — short films from the set.', text_ru: 'Как мы снимали клип — короткие ролики со съёмок.', tag: 'coming soon', tag_ru: 'скоро', url: '', link: '', link_ru: '' },
     { date: '31.10.2026', title: 'Official video for Witch', title_ru: 'Клип на песню Witch', text: 'A story of accepting otherness and the freedom to be yourself.', text_ru: 'История о принятии непохожести и свободе быть собой.', tag: '', url: 'https://youtu.be/LX-eMs_y-z4', link: 'Watch', link_ru: 'Смотреть' },
-    { date: '30.10.2026', title: 'Witch is out', title_ru: 'Вышел сингл Witch', text: 'The new single on all streaming platforms.', text_ru: 'Новый сингл на всех стриминговых площадках.', tag: '', url: HB, link: 'Listen', link_ru: 'Слушать' },
+    { date: '30.10.2026', title: 'Witch is out', title_ru: 'Вышел сингл Witch', text: 'The new single on all streaming platforms.', text_ru: 'Новый сингл на всех стриминговых площадках.', tag: '', url: '/listen', link: 'Listen', link_ru: 'Слушать' },
   ],
   reels: [
     { caption: '', video: '', poster: '/media/band-van.webp' },

@@ -3,6 +3,7 @@
 import TEMPLATE from './template.html';
 import ADMIN from './admin.html';
 import LOGIN from './login.html';
+import LISTEN from './listen.html';
 import { DEFAULT_CONTENT } from './content.js';
 
 const KEY = 'content';
@@ -49,6 +50,8 @@ export default {
 
     if (path === '/' || path === '/index.html') return renderSite(env, null, 'en', url.origin);
     if (path === '/ru' || path === '/ru/') return renderSite(env, null, 'ru', url.origin);
+    if (path === '/listen' || path === '/listen/') return renderListen(env, 'en', url.origin);
+    if (path === '/ru/listen' || path === '/ru/listen/') return renderListen(env, 'ru', url.origin);
     if (path === '/robots.txt') return new Response('User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/\n\nSitemap: ' + url.origin + '/sitemap.xml\n', { headers: { 'content-type': 'text/plain; charset=utf-8' } });
     if (path === '/sitemap.xml') return sitemap(url.origin);
     if (path === '/api/booking' && request.method === 'POST') return saveBooking(request, env);
@@ -310,11 +313,36 @@ function ytId(u) {
   return m ? m[1] : (/^[\w-]{11}$/.test(String(u || '').trim()) ? String(u).trim() : '');
 }
 
+// Ссылка на страницу сайта с учётом языка: «/listen» на русской версии становится «/ru/listen».
+function langUrl(u, lang) {
+  return lang === 'ru' && u === '/listen' ? '/ru/listen' : u;
+}
+
+// Страница «Все площадки»: обложка сингла и ссылки на песню на всех площадках.
+async function renderListen(env, lang, origin) {
+  const c = localize(await getContent(env), lang);
+  const plats = c.platforms.filter((p) => plain(p.name) && safeUrl(p.url));
+  const s = c.single, st = c.stream;
+  const cover = safeUrl(s.cover) || '/media/witch-cover.webp';
+  const song = plain(s.title) || 'Witch';
+  const v = {
+    lang, home: lang === 'ru' ? '/ru' : '/', back: esc(plain(st.page_back) || '← Error Noir'),
+    title: esc(song + ' — Error Noir'), desc: esc((plain(st.page_tag) || 'Listen') + ': ' + song + ' — Error Noir'),
+    url: esc(origin + (lang === 'ru' ? '/ru/listen' : '/listen')), image: esc(cover.startsWith('/') ? origin + cover : cover),
+    favicon: esc(safeUrl(c.brand.favicon) || '/media/logo-sm.webp'), logo: esc(safeUrl(c.brand.logo_footer) || safeUrl(c.brand.logo) || '/media/logo-sm.webp'),
+    cover: esc(cover), cover_alt: esc(song + ' — ' + UI[lang].cover_alt), tag: rt(st.page_tag), song: esc(song),
+    links: plats.map((p) => '<li><a href="' + esc(safeUrl(p.url)) + '" target="_blank" rel="noopener">' + PLAY + '<b>' + esc(plain(p.name)) + '</b><i>' + esc(plain(st.page_btn) || 'Play') + '</i></a></li>').join(''),
+  };
+  const html = LISTEN.replace(/\{\{(\w+)\}\}/g, (_, k) => (v[k] != null ? v[k] : ''));
+  return new Response(html, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache' } });
+}
+
 function sitemap(origin) {
   const alt = '<xhtml:link rel="alternate" hreflang="en" href="' + origin + '/"/><xhtml:link rel="alternate" hreflang="ru" href="' + origin + '/ru"/>';
   const xml = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">' +
     '<url><loc>' + origin + '/</loc>' + alt + '<changefreq>weekly</changefreq></url>' +
-    '<url><loc>' + origin + '/ru</loc>' + alt + '<changefreq>weekly</changefreq></url></urlset>\n';
+    '<url><loc>' + origin + '/ru</loc>' + alt + '<changefreq>weekly</changefreq></url>' +
+    '<url><loc>' + origin + '/listen</loc></url><url><loc>' + origin + '/ru/listen</loc></url></urlset>\n';
   return new Response(xml, { headers: { 'content-type': 'application/xml; charset=utf-8' } });
 }
 
@@ -406,14 +434,14 @@ async function renderSite(env, override, lang, origin, preview) {
   v['brand.logo_footer'] = esc(safeUrl(c.brand.logo_footer) || safeUrl(c.brand.logo) || '/media/logo-sm.webp');
   v['brand.favicon'] = esc(safeUrl(c.brand.favicon) || '/media/logo-sm.webp');
   v['hero.now'] = String(c.brand.hero_anim || '') === '1' ? '' : ' data-now="1"';
-  const annUrl = safeUrl(c.announce.url);
+  const annUrl = langUrl(safeUrl(c.announce.url), lang);
   v['announce'] = on('announce') && plain(c.announce.text)
     ? '<div class="ann band"><div class="in"><span>' + rt(c.announce.text) + '</span>' + (annUrl && plain(c.announce.link_label) ? '<a href="' + esc(annUrl) + '"' + ext(annUrl) + '>' + esc(plain(c.announce.link_label)) + '</a>' : '') + '</div></div>'
     : '';
 
   // первый экран
   v['hero.photo_style'] = '--pw:' + cssUrl(c.hero.photo_wide) + ';--pt:' + cssUrl(c.hero.photo_tall || c.hero.photo_wide);
-  const listen = safeUrl(single.listen_url);
+  const listen = langUrl(safeUrl(single.listen_url), lang);
   let hb = '';
   if (listen && plain(c.hero.btn_listen)) hb += '<a class="tk r" href="' + esc(listen) + '"' + ext(listen) + '>' + PLAY + esc(plain(c.hero.btn_listen)) + '</a>';
   if (show.video && plain(c.hero.btn_video)) hb += '<a class="tk" href="#video">' + esc(plain(c.hero.btn_video)) + '</a>';
@@ -426,8 +454,8 @@ async function renderSite(env, override, lang, origin, preview) {
     : '';
 
   // полоса стриминга
-  const plats = c.platforms.filter((p) => plain(p.name) && safeUrl(p.url));
-  const all = safeUrl(c.stream.all_url);
+  const plats = c.platforms.filter((p) => plain(p.name) && safeUrl(p.url) && p.strip === '1');
+  const all = langUrl(safeUrl(c.stream.all_url), lang);
   v['stream'] = on('stream') && (plats.length || all)
     ? '<div class="stream band"><div class="in"><b><svg><use href="#st4"/></svg>' + rt(c.stream.text) + '</b><div class="plats">' +
       plats.map((p) => '<a href="' + esc(safeUrl(p.url)) + '"' + ext(safeUrl(p.url)) + '>' + esc(plain(p.name)) + '</a>').join('') +
@@ -453,7 +481,7 @@ async function renderSite(env, override, lang, origin, preview) {
 
   // новости и ролики со съёмок
   v['news'] = news.map((n) => {
-    const link = safeUrl(n.url);
+    const link = langUrl(safeUrl(n.url), lang);
     return '<li><time>' + esc(plain(n.date)) + '</time><div><b>' + rt(n.title) + '</b>' + (plain(n.text) ? '<p>' + rt(n.text) + '</p>' : '') +
       (plain(n.tag) ? '<span class="tag">' + esc(plain(n.tag)) + '</span>' : '') +
       (link ? ' <a class="more" href="' + esc(link) + '"' + ext(link) + '>' + esc(plain(n.link) || '→') + '</a>' : '') + '</div></li>';

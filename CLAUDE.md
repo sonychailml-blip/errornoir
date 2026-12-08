@@ -4,6 +4,7 @@
 
 - Cloudflare Worker `src/worker.js`. Страница собирается из шаблона `src/template.html` и содержимого в KV (ключ `content`; по умолчанию — `src/content.js`). Статика (фото, карты, фрагмент Witch, шрифт ErrorNoirWitch) лежит в `public/`.
 - Выкладывается автоматически после push в `main` (Cloudflare Workers Builds). Временный адрес: https://errornoir.sonychailml.workers.dev, своего домена пока нет.
+- Страница «Все площадки» сингла: `/listen` и `/ru/listen` (`src/listen.html`, `renderListen`). На ней все ссылки из списка `platforms`; в красной полосе на главной — только площадки с `strip: '1'`. Ссылки на Witch взяты со страницы HearNow группы (found.ee ведут прямо на песню); Яндекс Музыки и YouTube Music у Witch нет.
 - Языки: `/` — английский (основной), `/ru` — русский. Поле `key` хранит английский текст, `key_ru` — русский. Если `key_ru` пустое, показывается английский (`localize`).
 - Админка: `/admin`, логин `errornoir` (переменная `ADMIN_LOGIN`), пароль — секрет `ADMIN_PASSWORD` в настройках Worker; его задаёт пользователь сам, вводить пароли нельзя. Сессия — cookie `ena` на 30 дней.
 - В KV хранятся:
