@@ -41,6 +41,10 @@ h2{font:600 clamp(30px,3.2vw,44px)/1 var(--d);color:var(--paper-hi);word-spacing
 ul{list-style:none}
 .live li{padding:10px 0;border-bottom:1px solid #2a201e;font-size:21px}
 .live li:first-child{padding-top:0}
+.posters{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;margin-top:26px}
+.posters a{display:block;text-decoration:none}
+.posters img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;object-position:50% 0;border:1px solid #3a2c28}
+.posters small{display:block;font:400 11px/1.4 var(--m);color:var(--ash);margin-top:6px;letter-spacing:.04em}
 .photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
 .photos a{display:block;aspect-ratio:4/3;background:#0b0807 center/contain no-repeat;border:1px solid #3a2c28}
 .photos small,.hint{display:block;font:400 12px/1.4 var(--m);color:var(--ash);margin-top:10px}

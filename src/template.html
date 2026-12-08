@@ -537,6 +537,25 @@ a.rel:hover .cv{transform:translateY(-4px) rotate(-1deg)}
 .bform input::placeholder,.bform textarea::placeholder{color:rgba(18,14,13,.45);font-style:italic}
 .bform .tk{margin-top:14px}
 @media(max-width:600px){.q{min-height:0;padding:36px 26px 28px!important}.q blockquote::before{width:26px;height:26px;margin-bottom:12px}.gig,.bform{padding-left:26px!important;padding-right:26px!important}}
+/* афиши прошедших концертов */
+.live .in.past{display:block;margin-top:clamp(64px,8vw,110px)}
+.past .phead{display:flex;align-items:baseline;gap:6px 18px;flex-wrap:wrap;border-top:1px solid rgba(230,196,149,.18);padding-top:28px;margin-bottom:clamp(28px,4vw,44px)}
+.past .phead .mono{color:var(--gold)}
+.past .h{font-size:clamp(34px,4.2vw,60px)}
+.wall{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(26px,3.4vw,48px) clamp(18px,2.6vw,40px);align-items:start}
+.pst{margin:0;min-width:0;transform:rotate(var(--r,0deg));transition:transform .25s}
+.pst:hover{transform:rotate(0) translateY(-4px)}
+.pst.more{display:none}.wall.all .pst.more{display:block}
+.pst button{display:block;width:100%;padding:0;border:0;background:#0e0a09;cursor:zoom-in;position:relative;box-shadow:0 14px 34px rgba(0,0,0,.6)}
+.pst button::before{content:"";position:absolute;left:50%;top:-9px;width:58px;height:18px;transform:translateX(-50%) rotate(-3deg);background:rgba(230,196,149,.55);mix-blend-mode:screen;z-index:1}
+.pst img{display:block;width:100%;height:auto}
+.pst figcaption{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin-top:10px;font:400 12px/1.35 var(--m);letter-spacing:.06em;color:var(--ash)}
+.pst time{color:var(--gold);letter-spacing:.1em}
+.pst figcaption a{color:var(--gold);text-decoration:none}
+.wallmore{margin-top:6px}
+@media(max-width:900px){.wall{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:600px){.wall{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 16px}.pst figcaption{font-size:11px}.pst button::before{width:40px;height:13px;top:-6px}}
+@media(prefers-reduced-motion:reduce){.pst{transition:none}}
 </style></head><body><svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="st4" viewBox="-10 -10 20 20"><path d="M0,-10 L1.6,-1.6 L10,0 L1.6,1.6 L0,10 L-1.6,1.6 L-10,0 L-1.6,-1.6Z"/></symbol>
 <symbol id="st8" viewBox="-10 -10 20 20"><path d="M0,-10 L1.4,-3.4 L7,-7 L3.4,-1.4 L10,0 L3.4,1.4 L7,7 L1.4,3.4 L0,10 L-1.4,3.4 L-7,7 L-3.4,1.4 L-10,0 L-3.4,-1.4 L-7,-7 L-1.4,-3.4Z"/></symbol>
@@ -593,7 +612,7 @@ a.rel:hover .cv{transform:translateY(-4px) rotate(-1deg)}
     <p class="mono">{{live.card_tag}}</p><b>{{live.card_title}}</b>
     <ol>{{gigs}}</ol>
   </div>
-</div></section>
+</div>{{past}}</section>
 
 {{press}}
 <section class="merch band" id="merch" data-deck{{vis.merch}}><div class="in">
@@ -663,6 +682,7 @@ const w=document.createElement('div');w.className='screen has playing';w.appendC
 document.addEventListener('click',e=>{const s=e.target.closest&&e.target.closest('.screen[data-yt],.screen[data-vimeo],.screen[data-file]');if(s)embed(s);
 const t=e.target.closest&&e.target.closest('.vt');if(t){const tp=document.getElementById('vt-'+t.dataset.vi),m=document.getElementById('vmain');if(tp&&m){m.innerHTML=tp.innerHTML;document.querySelectorAll('.vt').forEach(x=>x.classList.toggle('on',x===t));m.scrollIntoView({behavior:'smooth',block:'center'});const sc=m.querySelector('.screen');if(sc&&sc.dataset)embed(sc);}}
 const mb=e.target.closest&&e.target.closest('.mbio-more');if(mb){const c=mb.closest('.mcard');const o=c.classList.toggle('open');mb.textContent=o?mb.dataset.less:mb.dataset.more;}});
+document.querySelectorAll('.wallmore').forEach(b=>b.addEventListener('click',()=>{const w=b.previousElementSibling,o=w.classList.toggle('all');b.textContent=o?b.dataset.less:b.dataset.more+' ('+w.children.length+')';if(!o)w.scrollIntoView({behavior:'smooth',block:'start'});}));
 // ролики со съёмок: загруженное видео играет прямо в карточке
 document.querySelectorAll('.reel[data-src]').forEach(r=>r.addEventListener('click',()=>{let v=r.querySelector('video');if(!v){v=document.createElement('video');v.src=r.dataset.src;v.playsInline=true;v.controls=true;r.appendChild(v);r.classList.add('on');}v.paused?v.play():v.pause();}));
 // заявка на букинг

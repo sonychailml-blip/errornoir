@@ -3,7 +3,7 @@
 
 export const DEFAULT_CONTENT = {
   // Какие блоки показывать на сайте ('1' — показывать)
-  visible: { announce: '', stream: '1', music: '1', releases: '1', news: '1', reels: '1', video: '1', band: '1', members: '1', gallery: '1', live: '1', press: '1', merch: '1', products: '1', custom: '1', booking: '1' },
+  visible: { announce: '', stream: '1', music: '1', releases: '1', news: '1', reels: '1', video: '1', band: '1', members: '1', gallery: '1', live: '1', past: '1', press: '1', merch: '1', products: '1', custom: '1', booking: '1' },
 
   // Оформление: логотипы и иконка сайта (пусто — стандартные), полоса-объявление над первым экраном
   brand: { logo: '', logo_footer: '', favicon: '', hero_anim: '1', header_social: '1' },
@@ -166,6 +166,37 @@ export const DEFAULT_CONTENT = {
   },
   gigs: [],
 
+  // Афиши прошедших концертов: стена под блоком «На сцене». Порядок — как в списке (новые сверху).
+  past_head: {
+    tag: 'Archive', tag_ru: 'Архив',
+    title: 'Past', title_ru: 'Прошедшие',
+    accent: 'shows', accent_ru: 'концерты',
+    show: '8',
+    more: 'Show all posters', more_ru: 'Показать все афиши',
+    less: 'Hide', less_ru: 'Свернуть',
+  },
+  past: [
+    ['loft4-new-years-night', 'New Year’s Night', '', '31.12.2025', 'Loft4, Batumi', 'Loft4, Батуми'],
+    ['loft4-halloween-2025', 'Halloween in Loft4', '', '31.10.2025', 'Loft4, Batumi', 'Loft4, Батуми'],
+    ['yahe-yerevan', 'Error Noir & Yahe', '', '03.10.2025', 'Muha Bar, Yerevan', 'Muha Bar, Ереван'],
+    ['dilirock', 'DiliRock Forest Festival', '', '28–30.08', 'Armenia', 'Армения'],
+    ['rocklesque', 'Rocklesque', '', '02.08', 'Sound Club Mechanica, Tbilisi', 'Sound Club Mechanica, Тбилиси'],
+    ['loft4-infinity-show', 'Infinity Show — EP presentation', 'Infinity Show — презентация EP', '21.06.2025', 'Loft4, Batumi', 'Loft4, Батуми'],
+    ['uncovered-fest', 'Uncovered Fest', '', '24.05', 'Location Bar', 'Location Bar'],
+    ['revolution-9-may', 'Wychez, Quasar, Pink Mouse, Jammie Dong, Error Noir', '', '09.05', 'Revolution, Tbilisi', 'Revolution, Тбилиси'],
+    ['puss-in-fuzz', 'Puss in Fuzz — female-fronted music fest', 'Puss in Fuzz — фестиваль групп с вокалистками', '06.03', 'Sound Club Mechanica, Tbilisi', 'Sound Club Mechanica, Тбилиси'],
+    ['imbolc', 'Imbolc', '', '01.02', 'Revolution, Tbilisi', 'Revolution, Тбилиси'],
+    ['loft4-new-year-2025', 'New Year Party', '', '01.01.2025', 'Loft4, Batumi', 'Loft4, Батуми'],
+    ['sight-to-the-past', 'Sight to the Past', '', '14.12', 'Revolution, Tbilisi', 'Revolution, Тбилиси'],
+    ['dark-side', 'Live music', 'Живая музыка', '07.12', 'Dark Side, Tbilisi', 'Dark Side, Тбилиси'],
+    ['loft4-remember-november', 'Remember November with Loft4', '', '23.11', 'Loft4, Batumi', 'Loft4, Батуми'],
+    ['drop-bar', 'Live concert of original music', 'Концерт авторской музыки', '22.11', 'Drop Bar', 'Drop Bar'],
+    ['loft4-halloween-2024', 'Halloween Party', '', '31.10.2024', 'Loft4, Batumi', 'Loft4, Батуми'],
+    ['loft4-freaky-halloween', 'Freaky Halloween', '', '31.10', 'Loft4, Batumi', 'Loft4, Батуми'],
+    ['revolution-3-august', 'Roditeli Leshi, my188mm, Error Noir', '', '03.08', 'Revolution, Tbilisi', 'Revolution, Тбилиси'],
+    ['loft4-die-hard-monday', 'Die Hard Monday', '', '13.05.2024', 'Loft4, Batumi', 'Loft4, Батуми'],
+  ].map(([id, title, title_ru, date, place, place_ru]) => ({ img: '/media/posters/' + id + '.webp', title, title_ru, date, place, place_ru, url: '' })),
+
   merch: {
     tag: 'Merch', tag_ru: 'Мерч',
     title: 'The Error Noir', title_ru: 'Колода',
@@ -198,6 +229,7 @@ export const DEFAULT_CONTENT = {
     h_live: 'Live', h_live_ru: 'Концерты',
     live: 'DiliRock Festival, Armenia\nError Noir & Yahe, Armenia\nRock & Burlesque, Georgia\nMonsters of Tease, Georgia',
     live_ru: 'DiliRock Festival, Армения\nError Noir & Yahe, Армения\nRock & Burlesque, Грузия\nMonsters of Tease, Грузия',
+    posters: '8',
     h_photos: 'Photos', h_photos_ru: 'Фото',
     photos_note: 'Click a photo to open it in full size.', photos_note_ru: 'Нажмите на фото, чтобы открыть его в полном размере.',
     h_links: 'Official links', h_links_ru: 'Официальные ссылки',

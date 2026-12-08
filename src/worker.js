@@ -377,6 +377,11 @@ async function renderPressKit(env, lang, origin) {
     return '<div class="q"><blockquote>' + rt(q.text) + '</blockquote><p>' + meta + (u ? ' · <a href="' + esc(u) + '" target="_blank" rel="noopener">↗</a>' : '') + '</p></div>';
   }).join('');
   const live = String(p.live || '').split(/\n/).map((x) => x.trim()).filter(Boolean).map((x) => '<li>' + rt(x) + '</li>').join('');
+  const nPost = Math.max(0, parseInt(plain(p.posters), 10) || 0);
+  const posters = (c.visible.past === '1' ? c.past : []).filter((x) => safeUrl(x.img)).slice(0, nPost).map((x) => {
+    const alt = esc([plain(x.title), plain(x.date), plain(x.place)].filter(Boolean).join(' · ') || 'Error Noir');
+    return '<a href="' + esc(safeUrl(x.img)) + '" target="_blank" rel="noopener"><img src="' + esc(safeUrl(x.img)) + '" alt="' + alt + '" loading="lazy"><small>' + esc([plain(x.date), plain(x.place)].filter(Boolean).join(' · ')) + '</small></a>';
+  }).join('');
   const photos = [c.hero.photo_wide, c.hero.photo_tall, c.band.photo].concat(c.gallery.map((g) => g.img)).map(safeUrl).filter(Boolean)
     .filter((x, i, a) => a.indexOf(x) === i).map((x) => '<a href="' + esc(x) + '" target="_blank" rel="noopener" style="background-image:' + cssUrl(x) + '" aria-label="Error Noir"></a>').join('');
   const L = (n, href, text) => '<a href="' + esc(href) + '" target="_blank" rel="noopener">' + icon(n) + '<span>' + esc(text) + '</span></a>';
@@ -393,7 +398,7 @@ async function renderPressKit(env, lang, origin) {
     sec(p.h_sound, plain(p.sound) ? '<p class="sound">' + rt(p.sound) + '</p>' : ''),
     sec(p.h_disco, disc ? '<div class="disc">' + disc + '</div>' : ''),
     sec(p.h_press, press),
-    sec(p.h_live, live ? '<ul class="live">' + live + '</ul>' : ''),
+    sec(p.h_live, (live ? '<ul class="live">' + live + '</ul>' : '') + (posters ? '<div class="posters">' + posters + '</div>' : '')),
     sec(p.h_photos, photos ? '<div class="photos">' + photos + '</div>' + (plain(p.photos_note) ? '<small>' + rt(p.photos_note) + '</small>' : '') : ''),
     sec(p.h_links, links.length ? '<div class="links">' + links.join('') + '</div>' : ''),
     sec(p.h_contact, contact.length ? '<div class="links">' + contact.join('') + '</div>' : ''),
@@ -669,6 +674,25 @@ async function renderSite(env, override, lang, origin, preview) {
     }).join('')
     : [[c.live.empty_title, c.live.empty_text], [c.live.ask_title, c.live.ask_text]].filter((x) => plain(x[0]))
       .map((x) => '<li><time>' + esc(plain(c.live.tba)) + '</time>' + rt(x[0]) + (plain(x[1]) ? '<i>' + rt(x[1]) + '</i>' : '') + '</li>').join('');
+
+  // афиши прошедших концертов: стена под блоком «На сцене»; сначала видно `show` штук, остальные — по кнопке
+  const ph = c.past_head;
+  const posters = on('past') ? c.past.filter((x) => safeUrl(x.img)) : [];
+  const first = Math.max(1, parseInt(plain(ph.show), 10) || 8);
+  v['past'] = posters.length
+    ? '<div class="in past"><div class="phead">' + (plain(ph.tag) ? '<p class="mono">' + rt(ph.tag) + '</p>' : '') +
+      '<h3 class="h">' + rt(ph.title) + (plain(ph.accent) ? ' <em>' + rt(ph.accent) + '</em>' : '') + '</h3></div><div class="wall">' +
+      posters.map((x, i) => {
+        const src = esc(safeUrl(x.img)), u = safeUrl(x.url);
+        const alt = esc([plain(x.title), plain(x.date), plain(x.place)].filter(Boolean).join(' · ') || 'Error Noir');
+        const cap = (plain(x.date) ? '<time>' + esc(plain(x.date)) + '</time>' : '') + (plain(x.place) ? '<span>' + esc(plain(x.place)) + '</span>' : '') +
+          (u ? '<a href="' + esc(u) + '"' + ext(u) + '>↗</a>' : '');
+        return '<figure class="pst' + (i >= first ? ' more' : '') + '" style="--r:' + [-2.2, 1.6, -1, 2.4, -1.8, 0.8, 2, -2.6][i % 8] + 'deg">' +
+          '<button type="button" data-card="' + src + '" aria-label="' + alt + '"><img src="' + src + '" alt="' + alt + '" loading="lazy"></button>' +
+          (cap ? '<figcaption>' + cap + '</figcaption>' : '') + '</figure>';
+      }).join('') + '</div>' +
+      (posters.length > first && plain(ph.more) ? '<button type="button" class="tk wallmore" data-more="' + esc(plain(ph.more)) + '" data-less="' + esc(plain(ph.less) || '×') + '">' + esc(plain(ph.more)) + ' (' + posters.length + ')</button>' : '') + '</div>'
+    : '';
 
   // мерч: колода карт
   v['merch.text'] = plain(c.merch.text) ? '<p>' + rt(c.merch.text) + '</p>' : '';
