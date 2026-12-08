@@ -51,8 +51,8 @@ export default {
 
     if (path === '/' || path === '/index.html') return renderSite(env, null, 'en', url.origin);
     if (path === '/ru' || path === '/ru/') return renderSite(env, null, 'ru', url.origin);
-    if (path === '/listen' || path === '/listen/') return renderListen(env, 'en', url.origin);
-    if (path === '/ru/listen' || path === '/ru/listen/') return renderListen(env, 'ru', url.origin);
+    const lm = /^(\/ru)?\/listen(?:\/([a-z0-9-]+))?\/?$/.exec(path);
+    if (lm) return renderListen(env, lm[1] ? 'ru' : 'en', url.origin, lm[2] || '');
     if (path === '/press-kit' || path === '/press-kit/') return renderPressKit(env, 'en', url.origin);
     if (path === '/ru/press-kit' || path === '/ru/press-kit/') return renderPressKit(env, 'ru', url.origin);
     if (path === '/robots.txt') return new Response('User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/\n\nSitemap: ' + url.origin + '/sitemap.xml\n', { headers: { 'content-type': 'text/plain; charset=utf-8' } });
@@ -122,6 +122,12 @@ function normMenu(c) {
     c.videos = [{ title: '', src: c.video.youtube || '', poster: c.video.poster || '' }];
   }
   if (c.video) { c.video.youtube = ''; c.video.poster = ''; }
+  for (const r of c.releases || []) {
+    const d = DEFAULT_CONTENT.releases.find((x) => x.title === r.title);
+    if (!d) continue;
+    for (const key of ['slug', 'links']) if (r[key] == null) r[key] = d[key];
+    if (d.slug && (!r.url || /bandcamp\.com\/track\//.test(r.url))) r.url = d.url;
+  }
   return c;
 }
 
@@ -318,20 +324,35 @@ function ytId(u) {
 
 // Ссылка на страницу сайта с учётом языка: «/listen» на русской версии становится «/ru/listen».
 function langUrl(u, lang) {
-  return lang === 'ru' && (u === '/listen' || u === '/press-kit') ? '/ru' + u : u;
+  return lang === 'ru' && /^\/(listen|press-kit)(\/|$)/.test(u) ? '/ru' + u : u;
+}
+
+// Ссылки релиза из админки: «Площадка | ссылка» — по одной на строке.
+function parseLinks(text) {
+  return String(text || '').split(/\n/).map((l) => {
+    const m = l.split('|');
+    return m.length > 1 ? { name: m[0].trim(), url: m.slice(1).join('|').trim() } : null;
+  }).filter((x) => x && x.name && safeUrl(x.url));
 }
 
 // Страница «Все площадки»: обложка сингла и ссылки на песню на всех площадках.
-async function renderListen(env, lang, origin) {
+async function renderListen(env, lang, origin, slug) {
   const c = localize(await getContent(env), lang);
-  const plats = c.platforms.filter((p) => plain(p.name) && safeUrl(p.url));
   const s = c.single, st = c.stream;
-  const cover = safeUrl(s.cover) || '/media/witch-cover.webp';
-  const song = plain(s.title) || 'Witch';
+  let plats = c.platforms.filter((p) => plain(p.name) && safeUrl(p.url));
+  let cover = safeUrl(s.cover) || '/media/witch-cover.webp';
+  let song = plain(s.title) || 'Witch';
+  if (slug) {
+    const r = c.releases.find((x) => String(x.slug || '').trim().toLowerCase() === slug);
+    if (!r) return new Response('Not found', { status: 404 });
+    plats = parseLinks(r.links);
+    cover = safeUrl(r.cover) || cover;
+    song = plain(r.title);
+  }
   const v = {
     lang, home: lang === 'ru' ? '/ru' : '/', back: esc(plain(st.page_back) || '← Error Noir'),
     title: esc(song + ' — Error Noir'), desc: esc((plain(st.page_tag) || 'Listen') + ': ' + song + ' — Error Noir'),
-    url: esc(origin + (lang === 'ru' ? '/ru/listen' : '/listen')), image: esc(cover.startsWith('/') ? origin + cover : cover),
+    url: esc(origin + (lang === 'ru' ? '/ru' : '') + '/listen' + (slug ? '/' + slug : '')), image: esc(cover.startsWith('/') ? origin + cover : cover),
     favicon: esc(safeUrl(c.brand.favicon) || '/media/logo-sm.webp'), logo: esc(safeUrl(c.brand.logo_footer) || safeUrl(c.brand.logo) || '/media/logo-sm.webp'),
     cover: esc(cover), cover_alt: esc(song + ' — ' + UI[lang].cover_alt), tag: rt(st.page_tag), song: esc(song),
     links: plats.map((p) => '<li><a href="' + esc(safeUrl(p.url)) + '" target="_blank" rel="noopener">' + PLAY + '<b>' + esc(plain(p.name)) + '</b><i>' + esc(plain(st.page_btn) || 'Play') + '</i></a></li>').join(''),

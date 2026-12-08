@@ -95,11 +95,15 @@ export const DEFAULT_CONTENT = {
 
   // Релизы: дискография (обложка, название, год, ссылка)
   releases_head: { title: 'Our', title_ru: 'Наши', accent: 'records', accent_ru: 'релизы', listen: 'Listen', listen_ru: 'Слушать' },
+  // Релизы. У каждого (кроме Witch — у него /listen и список platforms) своя страница /listen/<slug> со ссылками из поля links: «Площадка | ссылка» по строке.
   releases: [
-    { cover: '/media/witch-cover.webp', title: 'Witch', type: 'Single', type_ru: 'Сингл', year: '2026', url: '/listen' },
-    { cover: 'https://f4.bcbits.com/img/a1154385701_16.jpg', title: 'Sadness Goes By', type: 'Single', type_ru: 'Сингл', year: '2026', url: 'https://errornoir.bandcamp.com/track/sadness-goes-by' },
-    { cover: 'https://f4.bcbits.com/img/a2103834015_16.jpg', title: 'Infinity', type: 'Single', type_ru: 'Сингл', year: '2025', url: 'https://errornoir.bandcamp.com/track/infinity' },
-    { cover: 'https://f4.bcbits.com/img/a0208987410_16.jpg', title: 'Time', type: 'Single', type_ru: 'Сингл', year: '2025', url: 'https://errornoir.bandcamp.com/track/time' },
+    { cover: '/media/witch-cover.webp', title: 'Witch', type: 'Single', type_ru: 'Сингл', year: '2026', slug: '', url: '/listen', links: '' },
+    { cover: 'https://f4.bcbits.com/img/a1154385701_16.jpg', title: 'Sadness Goes By', type: 'Single', type_ru: 'Сингл', year: '2026', slug: 'sadness-goes-by', url: '/listen/sadness-goes-by',
+      links: 'Spotify | https://open.spotify.com/track/22VQKtGcxbXvn3PXH2qiyS\nApple Music | https://music.apple.com/us/album/sadness-goes-by-single/6789235833\nYouTube Music | https://music.youtube.com/watch?v=czFRCPCftxI\nBandcamp | https://errornoir.bandcamp.com/track/sadness-goes-by\nTidal | https://listen.tidal.com/track/541571448\nDeezer | https://www.deezer.com/album/1024895411\nAmazon Music | https://music.amazon.com/albums/B0H88FHF3R?trackAsin=B0H889ZCZV\nPandora | https://www.pandora.com/TR:209120550' },
+    { cover: 'https://f4.bcbits.com/img/a2103834015_16.jpg', title: 'Infinity', type: 'Single', type_ru: 'Сингл', year: '2025', slug: 'infinity', url: '/listen/infinity',
+      links: 'Spotify | https://open.spotify.com/track/1TTzGQjght4MofsX9wP0Kk\nApple Music | https://music.apple.com/us/song/infinity/1823461547\nYouTube Music | https://music.youtube.com/watch?v=E3Y3jRYyons\nBandcamp | https://errornoir.bandcamp.com/track/infinity\nTidal | https://listen.tidal.com/track/444760860\nDeezer | https://www.deezer.com/album/779876911\nAmazon Music | https://music.amazon.com/albums/B0FFWNPNR5?trackAsin=B0FFWNJFHN\nPandora | https://www.pandora.com/TR:164459115' },
+    { cover: 'https://f4.bcbits.com/img/a0208987410_16.jpg', title: 'Time', type: 'Single', type_ru: 'Сингл', year: '2025', slug: 'time', url: '/listen/time',
+      links: 'Spotify | https://open.spotify.com/track/1UIuo7NgP35AcZYCQGs7oF\nApple Music | https://music.apple.com/us/song/time/1823461545\nYouTube Music | https://music.youtube.com/watch?v=sik-ZBFg6TM\nBandcamp | https://errornoir.bandcamp.com/track/time\nTidal | https://listen.tidal.com/track/444760859\nDeezer | https://www.deezer.com/track/3436045771\nAmazon Music | https://music.amazon.com/albums/B0FFWNPNR5?trackAsin=B0FFWHM23Z\nPandora | https://www.pandora.com/TR:164459114' },
   ],
 
   // Участники группы
