@@ -128,6 +128,12 @@ function normMenu(c) {
     for (const key of ['slug', 'links']) if (r[key] == null) r[key] = d[key];
     if (d.slug && (!r.url || /bandcamp\.com\/track\//.test(r.url))) r.url = d.url;
   }
+  // афиши: если дата сохранена без года, а в образце та же дата с годом — дописываем год
+  for (const x of c.past || []) {
+    const d = DEFAULT_CONTENT.past.find((y) => y.img === x.img);
+    const v = String(x.date || '').trim();
+    if (d && v && !/\d{4}/.test(v) && String(d.date).startsWith(v + '.')) x.date = d.date;
+  }
   // старый список «Где выступали» из первой версии пресс-кита меняем на новый (если его не правили)
   const OLD_LIVE = { live: 'DiliRock Festival, Armenia\nError Noir & Yahe, Armenia\nRock & Burlesque, Georgia\nMonsters of Tease, Georgia', live_ru: 'DiliRock Festival, Армения\nError Noir & Yahe, Армения\nRock & Burlesque, Грузия\nMonsters of Tease, Грузия' };
   if (c.presskit) for (const k of Object.keys(OLD_LIVE)) if (String(c.presskit[k] || '').replace(/\r/g, '').trim() === OLD_LIVE[k]) c.presskit[k] = DEFAULT_CONTENT.presskit[k];
