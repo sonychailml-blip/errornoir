@@ -368,6 +368,9 @@ body{font-size:21px;line-height:1.6}
 .screen .yt{position:absolute;left:50%;top:50%;z-index:2;transform:translate(-50%,-50%);width:92px;height:92px;border-radius:50%;background:var(--red);display:grid;place-items:center;box-shadow:0 10px 40px rgba(0,0,0,.6)}
 .screen .yt svg{width:34px;fill:var(--paper-hi);margin-left:5px}
 .screen iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.screen.playing{cursor:auto;background:#000}
+.screen.playing::before,.screen.playing::after{display:none}
+.screen.playing iframe,.screen.playing video{z-index:3}
 .gig li .gw{display:flex;flex-direction:column;gap:4px}
 .gig li .gw i{grid-column:auto}
 .gig a.gtk{font:400 12px/1 var(--m);letter-spacing:.1em;text-transform:uppercase;color:var(--paper-hi);background:var(--red);padding:9px 12px;text-decoration:none;white-space:nowrap}
@@ -655,7 +658,8 @@ aud.addEventListener('timeupdate',()=>{if(tm)tm.textContent=fmt(aud.currentTime)
 const embed=s=>{if(s.querySelector('iframe,video'))return;let el;const d=s.dataset;
 if(d.file){el=document.createElement('video');el.src=d.file;el.controls=true;el.autoplay=true;el.playsInline=true;}
 else{el=document.createElement('iframe');el.src=d.yt?'https://www.youtube-nocookie.com/embed/'+d.yt+'?autoplay=1&rel=0':'https://player.vimeo.com/video/'+d.vimeo+'?autoplay=1';el.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';el.allowFullscreen=true;el.title=s.getAttribute('aria-label')||'Video';}
-s.innerHTML='';s.appendChild(el);};
+// кнопку заменяем обычным блоком: внутри <button> плеер не получает нажатий (пауза, перемотка, громкость)
+const w=document.createElement('div');w.className='screen has playing';w.appendChild(el);s.replaceWith(w);};
 document.addEventListener('click',e=>{const s=e.target.closest&&e.target.closest('.screen[data-yt],.screen[data-vimeo],.screen[data-file]');if(s)embed(s);
 const t=e.target.closest&&e.target.closest('.vt');if(t){const tp=document.getElementById('vt-'+t.dataset.vi),m=document.getElementById('vmain');if(tp&&m){m.innerHTML=tp.innerHTML;document.querySelectorAll('.vt').forEach(x=>x.classList.toggle('on',x===t));m.scrollIntoView({behavior:'smooth',block:'center'});const sc=m.querySelector('.screen');if(sc&&sc.dataset)embed(sc);}}
 const mb=e.target.closest&&e.target.closest('.mbio-more');if(mb){const c=mb.closest('.mcard');const o=c.classList.toggle('open');mb.textContent=o?mb.dataset.less:mb.dataset.more;}});
