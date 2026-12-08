@@ -647,7 +647,7 @@ async function renderSite(env, override, lang, origin, preview) {
 
   // разметка для поисковиков
   const sameAs = ['instagram', 'youtube', 'telegram_channel', 'tiktok', 'facebook'].map((x) => safeUrl(k[x])).filter(Boolean);
-  const group = { '@type': 'MusicGroup', '@id': origin + '/#band', name: 'Error Noir', url: origin + (lang === 'ru' ? '/ru' : '/'), logo: origin + '/media/logo.webp', image: v['seo.image'].replace(/&amp;/g, '&'), description: plain(c.seo.desc), genre: ['Rock', 'Blues rock', 'Funk rock'], sameAs };
+  const group = { '@type': 'MusicGroup', '@id': origin + '/#band', name: 'Error Noir', url: origin + (lang === 'ru' ? '/ru' : '/'), logo: origin + '/media/logo.webp', image: v['seo.image'].replace(/&amp;/g, '&'), description: plain(c.seo.desc), genre: ['Alternative rock', 'Psychedelic rock', 'Grunge', 'Trip hop'], sameAs };
   const events = (show.live ? gigs : []).slice(0, 10).map((g) => {
     const ev = { '@type': 'MusicEvent', name: 'Error Noir' + (plain(g.city) ? ' — ' + plain(g.city) : ''), startDate: g.date + (/^\d{2}:\d{2}$/.test(g.time) ? 'T' + g.time + ':00+04:00' : ''), eventStatus: 'https://schema.org/EventScheduled', eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode', performer: { '@id': origin + '/#band' }, location: { '@type': 'Place', name: plain(g.venue || g.city), address: plain(g.city) } };
     if (safeUrl(g.tickets_url)) ev.offers = { '@type': 'Offer', url: safeUrl(g.tickets_url), availability: 'https://schema.org/InStock' };

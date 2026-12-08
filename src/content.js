@@ -18,7 +18,7 @@ export const DEFAULT_CONTENT = {
     accent: 'and fierce passion', accent_ru: 'и неистовая страсть',
     btn_listen: 'Listen now', btn_listen_ru: 'Слушать',
     btn_video: 'Watch video', btn_video_ru: 'Смотреть клип',
-    btn_book: 'Book the band', btn_book_ru: 'Пригласить группу',
+    btn_book: 'Contact us', btn_book_ru: 'Связаться с нами',
     hear: 'Hear Witch', hear_ru: 'Послушать Witch',
     hear_on: 'Witch is playing', hear_on_ru: 'Играет Witch',
     photo_wide: '/media/stage-wide.webp', photo_tall: '/media/stage-tall.webp',
@@ -116,17 +116,17 @@ export const DEFAULT_CONTENT = {
     tag: 'The band', tag_ru: 'Группа',
     title: 'Who', title_ru: 'Кто',
     accent: 'we are', accent_ru: 'мы',
-    text: 'Error Noir is a gothic noir rock band. Blues rock, funk and heavy rock under one dark sky — songs about otherness, longing and the courage to be yourself.',
-    text_ru: 'Error Noir — рок-группа в духе готик-нуара. Блюз-рок, фанк и тяжёлый рок под одним тёмным небом — песни о непохожести, тоске и смелости быть собой.',
+    text: 'Error Noir is an independent alternative rock band based in Tbilisi, working at the crossroads of music, philosophy and visual art.\n\nThe band blends alternative rock, psychedelia, touches of grunge and trip-hop, and a gothic aesthetic.\n\nAt the heart of Error Noir’s work is an exploration of human nature and its contradictions: freedom, identity, love, fear and the finiteness of existence.\n\nTheir music is built on contrasts — sensuality and aggression, melancholy and expressiveness, hypnotic melodies and a powerful guitar sound.\n\nThe visual side of the project carries the musical statement further through symbolism, cinematic imagery and mystical iconography.',
+    text_ru: 'Error Noir — независимая альтернативная рок-группа, базирующаяся в Тбилиси, на пересечении музыки, философии и визуального искусства.\n\nВ своём творчестве коллектив соединяет альтернативный рок, психоделику, элементы гранжа, трип-хопа и готическую эстетику.\n\nВ основе творчества Error Noir — исследование человеческой природы, её противоречий, свободы, идентичности, любви, страха и конечности существования.\n\nМузыка группы строится на контрастах: чувственность и агрессия, меланхолия и экспрессия, гипнотические мелодии и мощное гитарное звучание.\n\nВизуальная составляющая проекта продолжает музыкальное высказывание через символизм, кинематографичность и мистическую образность.',
     photo: '/media/band-door.webp',
   },
 
   live: {
     title: 'On', title_ru: 'На',
     accent: 'stage', accent_ru: 'сцене',
-    text: 'Rock, blues rock and funk rock with a gothic noir soul. Clubs, festivals and promoters — let’s talk.',
-    text_ru: 'Рок, блюз-рок и фанк-рок с душой готик-нуара. Клубы, фестивали, промоутеры — давайте обсудим.',
-    btn_book: 'Book the band', btn_book_ru: 'Пригласить группу',
+    text: 'Alternative rock with psychedelia, grunge and a gothic soul. Clubs, festivals and promoters — let’s talk.',
+    text_ru: 'Альтернативный рок с психоделикой, гранжем и готической душой. Клубы, фестивали, промоутеры — давайте обсудим.',
+    btn_book: 'Let’s collaborate', btn_book_ru: 'Обсудить сотрудничество',
     presskit_label: 'Press kit', presskit_label_ru: 'Пресс-кит', presskit_url: '', presskit_file: '',
     card_tag: 'Error Noir · live',
     card_title: 'Next dates', card_title_ru: 'Ближайшие концерты',
@@ -160,9 +160,9 @@ export const DEFAULT_CONTENT = {
   ].map(([id, name]) => ({ img: '/media/cards/' + id + '.webp', name })),
 
   booking: {
-    tag: 'Booking', tag_ru: 'Букинг',
-    title: 'Book', title_ru: 'Пригласить',
-    accent: 'Error Noir', accent_ru: 'Error Noir',
+    tag: 'Contact', tag_ru: 'Связь',
+    title: 'Get in', title_ru: 'Свяжитесь',
+    accent: 'touch', accent_ru: 'с нами',
     text: 'Concerts, festivals, private events and collaborations. Leave a contact — we will get back to you.',
     text_ru: 'Концерты, фестивали, частные события и коллаборации. Оставьте контакт — мы ответим.',
     f_name: 'Your name', f_name_ru: 'Ваше имя', f_name_ph: 'Name', f_name_ph_ru: 'Имя',
@@ -187,9 +187,9 @@ export const DEFAULT_CONTENT = {
   footer: { copy: 'Error Noir', note: '', link_label: '', url: '' },
 
   seo: {
-    title: 'Error Noir — gothic noir rock band', title_ru: 'Error Noir — готик-нуар рок-группа',
-    desc: 'Error Noir — a gothic noir rock band from Georgia. Rock, blues rock and funk rock. New single Witch, video, concerts and booking.',
-    desc_ru: 'Error Noir — рок-группа в духе готик-нуара из Грузии. Рок, блюз-рок и фанк-рок. Новый сингл Witch, клип, концерты и букинг.',
+    title: 'Error Noir — alternative rock band from Tbilisi', title_ru: 'Error Noir — альтернативная рок-группа из Тбилиси',
+    desc: 'Error Noir is an independent alternative rock band from Tbilisi: alternative rock, psychedelia, grunge, trip-hop and a gothic aesthetic. New single Witch, video, concerts and booking.',
+    desc_ru: 'Error Noir — независимая альтернативная рок-группа из Тбилиси: альтернативный рок, психоделика, гранж, трип-хоп и готическая эстетика. Новый сингл Witch, клип, концерты и сотрудничество.',
     image: '',
   },
 
