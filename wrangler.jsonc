@@ -7,7 +7,7 @@
     "binding": "ASSETS"
   },
   "kv_namespaces": [
-    { "binding": "DB", "id": "KV_ID_PLACEHOLDER" }
+    { "binding": "DB", "id": "d0613ec48731428598068606424914ca" }
   ],
   "vars": {
     "ADMIN_LOGIN": "errornoir"
