@@ -60,7 +60,7 @@ export const DEFAULT_CONTENT = {
   },
   news: [
     { date: 'Soon', date_ru: 'Скоро', title: 'Behind the scenes of Witch', title_ru: 'Как снимали Witch', text: 'How we shot the video — short films from the set.', text_ru: 'Как мы снимали клип — короткие ролики со съёмок.', tag: 'coming soon', tag_ru: 'скоро', url: '', link: '', link_ru: '' },
-    { date: '31.10.2026', title: 'Official video for Witch', title_ru: 'Клип на песню Witch', text: 'A story of accepting otherness and the freedom to be yourself.', text_ru: 'История о принятии непохожести и свободе быть собой.', tag: '', url: '', link: '', link_ru: '' },
+    { date: '31.10.2026', title: 'Official video for Witch', title_ru: 'Клип на песню Witch', text: 'A story of accepting otherness and the freedom to be yourself.', text_ru: 'История о принятии непохожести и свободе быть собой.', tag: '', url: 'https://youtu.be/LX-eMs_y-z4', link: 'Watch', link_ru: 'Смотреть' },
     { date: '30.10.2026', title: 'Witch is out', title_ru: 'Вышел сингл Witch', text: 'The new single on all streaming platforms.', text_ru: 'Новый сингл на всех стриминговых площадках.', tag: '', url: HB, link: 'Listen', link_ru: 'Слушать' },
   ],
   reels: [
@@ -78,7 +78,9 @@ export const DEFAULT_CONTENT = {
     more: 'More videos', more_ru: 'Ещё видео',
   },
   // Клипы и видео: первый — большой экран, остальные — превью под ним
-  videos: [],
+  videos: [
+    { title: 'Witch — official video', title_ru: 'Witch — официальный клип', src: 'https://youtu.be/LX-eMs_y-z4', poster: '' },
+  ],
 
   // Релизы: дискография (обложка, название, год, ссылка)
   releases_head: { title: 'Our', title_ru: 'Наши', accent: 'records', accent_ru: 'релизы', listen: 'Listen', listen_ru: 'Слушать' },
@@ -163,8 +165,9 @@ export const DEFAULT_CONTENT = {
   },
 
   contacts: {
-    email: '', phone: '',
-    instagram: '', youtube: '', facebook: '', tiktok: '', telegram: '', whatsapp: '',
+    email: '', phone: '+995 568 533 526',
+    instagram: 'https://www.instagram.com/error_noir', youtube: 'https://www.youtube.com/@ErrorNoir', facebook: '', tiktok: '',
+    telegram_channel: 'https://t.me/errornoir', telegram: 'holymollymo', whatsapp: '+995 568 533 526',
     city: 'Tbilisi · Batumi, Georgia', city_ru: 'Тбилиси · Батуми, Грузия',
   },
   contacts_extra: [],

@@ -244,7 +244,7 @@ var SECTIONS=[
   fields:[['tag','Строка над заголовком'],['title','Заголовок'],['accent','Конец заголовка (красным)'],['text','Текст',TA],['write_us','Строка над контактами']],
   parts:[{obj:'booking',title:'Форма',fields:[['f_name','Поле 1: подпись'],['f_name_ph','Поле 1: подсказка'],['f_contact','Поле 2: подпись'],['f_contact_ph','Поле 2: подсказка'],['f_msg','Поле 3: подпись'],['f_msg_ph','Поле 3: подсказка'],['f_send','Кнопка'],['form_done','Ответ после отправки'],['err_fill','Ошибка: не заполнено',TA],['err_send','Ошибка: не отправилось',TA]]}]},
  {id:'contacts',title:'Контакты',obj:'contacts',list:'contacts_extra',listTitle:'Дополнительные контакты',hint:'Почта, Telegram, WhatsApp и телефон показываются у формы букинга, соцсети — там же и в подвале. Пустые поля на сайте не показываются.',
-  fields:[['email','Почта для букинга'],['telegram','Telegram',T,'Имя пользователя, например errornoir'],['whatsapp','WhatsApp',T,'Номер с кодом страны: +995…'],['phone','Телефон'],['instagram','Instagram',U],['youtube','YouTube',U],['tiktok','TikTok',U],['facebook','Facebook',U],['city','Строка в подвале',T,'Например: Tbilisi · Batumi, Georgia']],
+  fields:[['email','Почта для букинга'],['telegram','Telegram для связи',T,'Ник (например errornoir) или номер телефона с кодом страны'],['whatsapp','WhatsApp',T,'Номер с кодом страны: +995…'],['phone','Телефон'],['instagram','Instagram',U],['youtube','YouTube',U],['telegram_channel','Telegram-канал',U,'Ссылка вида https://t.me/…'],['tiktok','TikTok',U],['facebook','Facebook',U],['city','Строка в подвале',T,'Например: Tbilisi · Batumi, Georgia']],
   item:function(x){var o=CONTACT_TYPES.filter(function(t){return t[0]===x.type;})[0];return (o?o[1]:'Контакт')+(x.value?' · '+x.value:'');},
   listFields:function(){return [['type','Тип',SEL,null,{options:CONTACT_TYPES}],['value','Номер, ник или адрес',T,'WhatsApp и телефон — с кодом страны: +995…'],['label','Подпись',T,'Необязательно. Например: менеджер']];},
   blank:{type:'email',value:'',label:''}},
@@ -260,7 +260,7 @@ function fmtDate(iso){var p=iso.split('-');return +p[2]+' '+MONTHS[+p[1]-1]+' '+
 function today(){var d=new Date(Date.now()+4*3600e3);return d.toISOString().slice(0,10);}
 
 var data=null, orders=[], dirty=false, cur='hero', lang='en';
-var SHARED={email:1,phone:1,instagram:1,youtube:1,tiktok:1,facebook:1,telegram:1,whatsapp:1,value:1,type:1,label:0};
+var SHARED={email:1,phone:1,telegram_channel:1,instagram:1,youtube:1,tiktok:1,facebook:1,telegram:1,whatsapp:1,value:1,type:1,label:0};
 var $=function(id){return document.getElementById(id);};
 function el(tag,attrs,kids){var e=document.createElement(tag);for(var k in attrs||{}){if(k==='text')e.textContent=attrs[k];else if(k.slice(0,2)==='on')e.addEventListener(k.slice(2),attrs[k]);else e.setAttribute(k,attrs[k]);}(kids||[]).forEach(function(c){if(c)e.appendChild(typeof c==='string'?document.createTextNode(c):c);});return e;}
 function toast(t){var x=$('toast');x.textContent=t;x.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(function(){x.classList.remove('on');},2600);}

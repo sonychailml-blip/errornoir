@@ -12,12 +12,12 @@ const ORDERS = 'orders';
 const UI = {
   en: {
     lang: 'en', menu: 'Menu', sections: 'Sections', prev: 'Previous', next: 'Next', close: 'Close',
-    band_alt: 'Error Noir — the band', cover_alt: 'cover', video_alt: 'Play the video', card_alt: 'Error Noir card',
+    band_alt: 'Error Noir — the band', tg_channel: 'Telegram channel', cover_alt: 'cover', video_alt: 'Play the video', card_alt: 'Error Noir card',
     months: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
   },
   ru: {
     lang: 'ru', menu: 'Меню', sections: 'Разделы', prev: 'Назад', next: 'Вперёд', close: 'Закрыть',
-    band_alt: 'Группа Error Noir', cover_alt: 'обложка', video_alt: 'Смотреть клип', card_alt: 'Карта Error Noir',
+    band_alt: 'Группа Error Noir', tg_channel: 'Telegram-канал', cover_alt: 'обложка', video_alt: 'Смотреть клип', card_alt: 'Карта Error Noir',
     months: ['янв', 'фев', 'мар', 'апр', 'мая', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'],
   },
 };
@@ -330,7 +330,10 @@ const ICONS = {
   Link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
 };
 function tgLink(v) {
-  const u = String(v || '').trim().replace(/^@/, '').replace(/^https?:\/\/t\.me\//, '');
+  const raw = String(v || '').trim();
+  // номер телефона → чат в Telegram по номеру
+  if (/^\+?[\d\s()-]{8,}$/.test(raw)) return 'https://t.me/+' + raw.replace(/\D/g, '');
+  const u = raw.replace(/^@/, '').replace(/^https?:\/\/t\.me\//, '');
   return u ? 'https://t.me/' + encodeURIComponent(u) : '';
 }
 function waLink(v) {
@@ -470,7 +473,7 @@ async function renderSite(env, override, lang, origin, preview) {
   // клипы: первый — на большом экране, остальные — превью, по нажатию встают на экран
   const vids = c.videos.map((x) => {
     const src = safeUrl(x.src), yt = ytId(x.src), vm = vimeoId(x.src), file = src.startsWith('/f/') || /\.(mp4|webm|mov)(\?|$)/i.test(src) ? src : '';
-    const poster = safeUrl(x.poster) || (yt ? 'https://i.ytimg.com/vi/' + yt + '/hqdefault.jpg' : '');
+    const poster = safeUrl(x.poster) || (yt ? 'https://i.ytimg.com/vi/' + yt + '/maxresdefault.jpg' : '');
     return { x, yt, vm, file, poster, ok: !!(yt || vm || file) };
   }).filter((x) => x.ok);
   // у своего видео без обложки кадром служит само видео (полсекунды от начала)
@@ -591,7 +594,7 @@ async function renderSite(env, override, lang, origin, preview) {
   const L = (n, href, text, blank) => '<a href="' + esc(href) + '"' + (blank ? ' target="_blank" rel="noopener"' : '') + '>' + icon(n) + '<span>' + esc(text) + '</span></a>';
   const telHref = (x) => { const d = String(x || '').replace(/[^\d+]/g, ''); return d.length > 5 ? 'tel:' + d : ''; };
   if (plain(k.email)) direct.push(L('Email', 'mailto:' + plain(k.email), plain(k.email)));
-  if (tgLink(k.telegram)) direct.push(L('Telegram', tgLink(k.telegram), 'Telegram', true));
+  if (tgLink(k.telegram)) { const tv = plain(k.telegram); direct.push(L('Telegram', tgLink(k.telegram), /^\+?[\d\s()-]{8,}$/.test(tv) ? 'Telegram' : '@' + tv.replace(/^@|^https?:\/\/t\.me\//g, ''), true)); }
   if (waLink(k.whatsapp)) direct.push(L('WhatsApp', waLink(k.whatsapp), 'WhatsApp', true));
   if (telHref(k.phone)) direct.push(L('Phone', telHref(k.phone), plain(k.phone)));
   for (const x of c.contacts_extra || []) {
@@ -604,12 +607,12 @@ async function renderSite(env, override, lang, origin, preview) {
     else if (x.type === 'email') direct.push(L('Email', 'mailto:' + val, lab ? lab + ': ' + val : val));
     else if (safeUrl(val)) direct.push(L('Link', safeUrl(val), lab || val.replace(/^https?:\/\//, '').replace(/\/$/, ''), true));
   }
-  for (const [n, key] of [['Instagram', 'instagram'], ['YouTube', 'youtube'], ['TikTok', 'tiktok'], ['Facebook', 'facebook']]) if (safeUrl(k[key])) social.push(L(n, safeUrl(k[key]), n, true));
+  for (const [n, key] of [['Instagram', 'instagram'], ['YouTube', 'youtube'], ['Telegram', 'telegram_channel'], ['TikTok', 'tiktok'], ['Facebook', 'facebook']]) if (safeUrl(k[key])) social.push(L(n, safeUrl(k[key]), key === 'telegram_channel' ? t.tg_channel : n, true));
   v['booking.direct'] = direct.length || social.length ? '<div class="direct">' + (plain(c.booking.write_us) ? '<p>' + rt(c.booking.write_us) + '</p>' : '') + '<div class="links">' + direct.concat(social).join('') + '</div></div>' : '';
   v['footer.links'] = social.length ? '<div class="links">' + social.join('') + '</div>' : '';
 
   // разметка для поисковиков
-  const sameAs = ['instagram', 'youtube', 'tiktok', 'facebook'].map((x) => safeUrl(k[x])).filter(Boolean);
+  const sameAs = ['instagram', 'youtube', 'telegram_channel', 'tiktok', 'facebook'].map((x) => safeUrl(k[x])).filter(Boolean);
   const group = { '@type': 'MusicGroup', '@id': origin + '/#band', name: 'Error Noir', url: origin + (lang === 'ru' ? '/ru' : '/'), logo: origin + '/media/logo.webp', image: v['seo.image'].replace(/&amp;/g, '&'), description: plain(c.seo.desc), genre: ['Rock', 'Blues rock', 'Funk rock'], sameAs };
   const events = (show.live ? gigs : []).slice(0, 10).map((g) => {
     const ev = { '@type': 'MusicEvent', name: 'Error Noir' + (plain(g.city) ? ' — ' + plain(g.city) : ''), startDate: g.date + (/^\d{2}:\d{2}$/.test(g.time) ? 'T' + g.time + ':00+04:00' : ''), eventStatus: 'https://schema.org/EventScheduled', eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode', performer: { '@id': origin + '/#band' }, location: { '@type': 'Place', name: plain(g.venue || g.city), address: plain(g.city) } };
