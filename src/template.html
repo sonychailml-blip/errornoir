@@ -422,6 +422,16 @@ a.rel:hover .cv{transform:translateY(-4px) rotate(-1deg)}
 .vt i{position:absolute;left:12px;top:10px;z-index:1;width:34px;height:34px;border-radius:50%;background:var(--red);display:grid;place-items:center}
 .vt i svg{width:13px;fill:var(--paper-hi);margin-left:2px}
 .screen video{position:absolute;inset:0;width:100%;height:100%;background:#000}
+.hsoc{display:flex;align-items:center;gap:6px;margin-left:auto}
+.hsoc+.mono{margin-left:20px!important}
+.hsoc a{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;color:var(--paper);border:1px solid rgba(230,196,149,.25);background:rgba(18,14,13,.35);transition:background .2s,color .2s}
+.hsoc a:hover{background:var(--paper-hi);color:var(--ink)}
+.hsoc svg{width:18px;height:18px}
+.nsoc{display:none}
+@media(max-width:900px){.hsoc{display:none}.hsoc+.mono{margin-left:auto!important}
+ .top.open .nav .nsoc{display:flex;flex-wrap:wrap;gap:10px;padding-top:18px}
+ .top.open .nav .nsoc a{display:inline-flex;align-items:center;gap:9px;padding:11px 15px;border:1px solid rgba(230,196,149,.35);border-radius:999px;font:400 14px/1 var(--m);color:var(--paper-hi);border-bottom:1px solid rgba(230,196,149,.35)}
+ .top.open .nav .nsoc svg{width:18px;height:18px}}
 .screen .leader{z-index:2}
 .screen.has .leader{background:rgba(10,7,6,.35)}
 .screen .go{z-index:2;display:inline-flex;align-items:center;gap:10px;color:var(--paper-hi);font-size:clamp(13px,1.1vw,16px);left:clamp(14px,2vw,26px);bottom:clamp(12px,1.8vw,24px);letter-spacing:.14em;text-transform:uppercase}
@@ -478,7 +488,7 @@ a.rel:hover .cv{transform:translateY(-4px) rotate(-1deg)}
 </defs></svg>{{announce}}<main>
 <section class="scene band" id="scene">
   <div class="photo" aria-hidden="true" style="{{hero.photo_style}}"><div class="blinds"></div></div>
-  <header class="top band" id="top"><div class="in"><nav class="nav" aria-label="{{t.sections}}">{{nav}}</nav><span class="mono lang"><a href="/"{{lang.en}} hreflang="en">EN</a> / <a href="/ru"{{lang.ru}} hreflang="ru">RU</a></span><button class="burger" type="button" aria-label="{{t.menu}}" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M3 8h18M3 16h18"/></svg></button></div></header>
+  <header class="top band" id="top"><div class="in"><nav class="nav" aria-label="{{t.sections}}">{{nav}}{{nav.social}}</nav>{{header.social}}<span class="mono lang"><a href="/"{{lang.en}} hreflang="en">EN</a> / <a href="/ru"{{lang.ru}} hreflang="ru">RU</a></span><button class="burger" type="button" aria-label="{{t.menu}}" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M3 8h18M3 16h18"/></svg></button></div></header>
   <div class="in intro" id="about"{{hero.now}}>
     <div class="ew"><div class="ecl"><div class="glow"></div><div class="rays"></div><div class="rays r2"></div><div class="moon"></div><img class="logo" src="{{brand.logo}}" alt="Error Noir"></div></div>
     <div class="who">

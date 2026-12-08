@@ -608,6 +608,10 @@ async function renderSite(env, override, lang, origin, preview) {
     else if (safeUrl(val)) direct.push(L('Link', safeUrl(val), lab || val.replace(/^https?:\/\//, '').replace(/\/$/, ''), true));
   }
   for (const [n, key] of [['Instagram', 'instagram'], ['YouTube', 'youtube'], ['Telegram', 'telegram_channel'], ['TikTok', 'tiktok'], ['Facebook', 'facebook']]) if (safeUrl(k[key])) social.push(L(n, safeUrl(k[key]), key === 'telegram_channel' ? t.tg_channel : n, true));
+  // соцсети вверху: значки в шапке на компьютере, строка внизу выпадающего меню на телефоне
+  const top = String(c.brand.header_social || '') === '1' ? social : [];
+  v['header.social'] = top.length ? '<div class="hsoc">' + top.map((x) => x.replace('<span>', '<span hidden>').replace('<a ', '<a aria-label="' + esc((x.match(/<span>([^<]*)<\/span>/) || [])[1] || '') + '" ')).join('') + '</div>' : '';
+  v['nav.social'] = top.length ? '<div class="nsoc">' + top.join('') + '</div>' : '';
   v['booking.direct'] = direct.length || social.length ? '<div class="direct">' + (plain(c.booking.write_us) ? '<p>' + rt(c.booking.write_us) + '</p>' : '') + '<div class="links">' + direct.concat(social).join('') + '</div></div>' : '';
   v['footer.links'] = social.length ? '<div class="links">' + social.join('') + '</div>' : '';
 

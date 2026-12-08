@@ -7,7 +7,7 @@ export const DEFAULT_CONTENT = {
   visible: { announce: '', stream: '1', music: '1', releases: '1', news: '1', reels: '1', video: '1', band: '1', members: '1', gallery: '1', live: '1', press: '1', merch: '1', products: '1', custom: '1', booking: '1' },
 
   // Оформление: логотипы и иконка сайта (пусто — стандартные), полоса-объявление над первым экраном
-  brand: { logo: '', logo_footer: '', favicon: '', hero_anim: '1' },
+  brand: { logo: '', logo_footer: '', favicon: '', hero_anim: '1', header_social: '1' },
   announce: { text: 'New single Witch is out', text_ru: 'Вышел новый сингл Witch', link_label: 'Listen', link_label_ru: 'Слушать', url: HB },
 
   // Порядок и подписи пунктов меню. Заполняется само (normMenu в worker.js), здесь пусто.
