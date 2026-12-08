@@ -690,7 +690,12 @@ async function renderSite(env, override, lang, origin, preview) {
 
   // афиши прошедших концертов: стена под блоком «На сцене»; сначала видно `show` штук, остальные — по кнопке
   const ph = c.past_head;
-  const posters = on('past') ? c.past.filter((x) => safeUrl(x.img)) : [];
+  let posters = on('past') ? c.past.filter((x) => safeUrl(x.img)) : [];
+  // по дате: новые сверху; афиши без года — в конце, в порядке списка
+  if (ph.sort !== 'manual') {
+    const key = (d) => { const m = [...String(d || '').matchAll(/(\d{1,2})\.(\d{1,2})\.(\d{4})/g)].pop(); return m ? m[3] + m[2].padStart(2, '0') + m[1].padStart(2, '0') : ''; };
+    posters = posters.map((x, i) => [x, key(x.date), i]).sort((a, b) => (b[1] && a[1] ? b[1].localeCompare(a[1]) : (b[1] ? 1 : 0) - (a[1] ? 1 : 0)) || a[2] - b[2]).map((x) => x[0]);
+  }
   const first = Math.max(1, parseInt(plain(ph.show), 10) || 8);
   v['past'] = posters.length
     ? '<div class="in past"><div class="phead">' + (plain(ph.tag) ? '<p class="mono">' + rt(ph.tag) + '</p>' : '') +
