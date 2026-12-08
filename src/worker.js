@@ -88,8 +88,12 @@ const BLOCKS = {
   live: { anchor: 'live', en: 'Live', ru: 'Концерты' },
   merch: { anchor: 'merch', en: 'Merch', ru: 'Мерч' },
   booking: { anchor: 'contact', en: 'Contact', ru: 'Контакты' },
+  releases: { anchor: 'releases', en: 'Releases', ru: 'Релизы' },
+  members: { anchor: 'members', en: 'Line-up', ru: 'Состав' },
+  gallery: { anchor: 'gallery', en: 'Photos', ru: 'Фото' },
+  press: { anchor: 'press', en: 'Press', ru: 'Пресса' },
 };
-const DEFAULT_MENU = { music: 'menu', news: 'menu', video: '', band: 'menu', live: 'menu', merch: 'menu', booking: 'menu' };
+const DEFAULT_MENU = { music: 'menu', news: 'menu', video: '', band: 'menu', live: 'menu', merch: 'menu', booking: 'menu', releases: '', members: '', gallery: '', press: '' };
 
 // Приводит меню в порядок: каждый блок по одному разу, неизвестные выбрасывает, недостающие добавляет.
 function normMenu(c) {
@@ -108,6 +112,10 @@ function normMenu(c) {
   }
   for (const id of Object.keys(BLOCKS)) if (!seen.has(id)) out.push({ id, mode: '', label: BLOCKS[id].en, label_ru: BLOCKS[id].ru });
   c.menu = out;
+  if ((!Array.isArray(c.videos) || !c.videos.length) && c.video && (String(c.video.youtube || '').trim() || String(c.video.poster || '').trim())) {
+    c.videos = [{ title: '', src: c.video.youtube || '', poster: c.video.poster || '' }];
+  }
+  if (c.video) { c.video.youtube = ''; c.video.poster = ''; }
   return c;
 }
 
@@ -163,7 +171,7 @@ function safeEqual(a, b) {
 /* ---------------- admin api ---------------- */
 
 const IMAGE_TYPES = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/svg+xml': 'svg' };
-const MEDIA_TYPES = { 'audio/mpeg': 'mp3', 'audio/mp4': 'm4a', 'audio/x-m4a': 'm4a', 'audio/aac': 'aac', 'audio/ogg': 'ogg', 'audio/wav': 'wav', 'audio/x-wav': 'wav', 'video/mp4': 'mp4', 'video/webm': 'webm', 'video/quicktime': 'mov' };
+const MEDIA_TYPES = { 'application/pdf': 'pdf', 'audio/mpeg': 'mp3', 'audio/mp4': 'm4a', 'audio/x-m4a': 'm4a', 'audio/aac': 'aac', 'audio/ogg': 'ogg', 'audio/wav': 'wav', 'audio/x-wav': 'wav', 'video/mp4': 'mp4', 'video/webm': 'webm', 'video/quicktime': 'mov' };
 const MAX_MEDIA = 24 * 1024 * 1024; // в KV одно значение — до 25 МБ
 
 async function adminApi(request, env, route, origin) {
@@ -195,7 +203,7 @@ async function adminApi(request, env, route, origin) {
   }
   if (route === 'file' && m === 'POST') {
     const type = (request.headers.get('content-type') || '').split(';')[0];
-    if (!MEDIA_TYPES[type]) return json({ error: 'Нужен файл MP3, M4A, OGG, WAV, MP4, WebM или MOV' }, 415);
+    if (!MEDIA_TYPES[type]) return json({ error: 'Нужен файл MP3, M4A, OGG, WAV, MP4, WebM, MOV или PDF' }, 415);
     const len = +request.headers.get('content-length') || 0;
     if (len > MAX_MEDIA) return json({ error: 'Файл больше 24 МБ — сожмите его или загрузите на YouTube и вставьте ссылку' }, 413);
     const buf = await request.arrayBuffer();
@@ -219,7 +227,7 @@ function newId() { return crypto.randomUUID().replace(/-/g, '').slice(0, 16); }
 
 // Отдаёт загруженные фото (/img/…) и аудио/видео (/f/…); для видео и звука поддерживает запросы по частям (нужно Safari).
 async function serveFile(prefix, id, request, env) {
-  if (!/^[a-f0-9]{16}\.(jpg|png|webp|svg|mp3|m4a|aac|ogg|wav|mp4|webm|mov)$/.test(id)) return new Response('Not found', { status: 404 });
+  if (!/^[a-f0-9]{16}\.(jpg|png|webp|svg|mp3|m4a|aac|ogg|wav|mp4|webm|mov|pdf)$/.test(id)) return new Response('Not found', { status: 404 });
   const { value, metadata } = await env.DB.getWithMetadata(prefix + id, 'arrayBuffer');
   if (!value) return new Response('Not found', { status: 404 });
   const headers = { 'content-type': (metadata && metadata.type) || 'application/octet-stream', 'cache-control': 'public, max-age=31536000, immutable', 'x-content-type-options': 'nosniff', 'accept-ranges': 'bytes' };
@@ -293,6 +301,10 @@ const cssUrl = (u) => (safeUrl(u) ? 'url(&quot;' + esc(safeUrl(u)).replace(/[()\
 function todayTbilisi() {
   return new Date(Date.now() + 4 * 3600 * 1000).toISOString().slice(0, 10);
 }
+function vimeoId(u) {
+  const m = String(u || '').match(/vimeo\.com\/(?:video\/|channels\/[\w-]+\/|groups\/[\w-]+\/videos\/)?(\d{6,12})/);
+  return m ? m[1] : '';
+}
 function ytId(u) {
   const m = String(u || '').match(/(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/))([\w-]{11})/);
   return m ? m[1] : (/^[\w-]{11}$/.test(String(u || '').trim()) ? String(u).trim() : '');
@@ -360,9 +372,17 @@ async function renderSite(env, override, lang, origin, preview) {
   const news = c.news.filter((n) => plain(n.title));
   const reels = on('reels') ? c.reels.filter((r) => safeUrl(r.video) || safeUrl(r.poster)) : [];
   const cards = c.cards.filter((x) => safeUrl(x.img));
+  const products = on('products') ? c.products.filter((x) => plain(x.name)) : [];
+  const releases = c.releases.filter((x) => plain(x.title));
+  const members = c.members.filter((x) => plain(x.name));
+  const gallery = c.gallery.filter((x) => safeUrl(x.img));
+  const press = c.press.filter((x) => plain(x.text));
+  const custom = on('custom') ? c.custom.filter((x) => plain(x.title) || plain(x.text) || safeUrl(x.photo)) : [];
   const show = {
     music: on('music'), news: on('news') && (news.length > 0 || reels.length > 0), video: on('video'),
-    band: on('band'), live: on('live'), merch: on('merch') && cards.length > 0, booking: on('booking'),
+    band: on('band'), live: on('live'), merch: on('merch') && (cards.length > 0 || products.length > 0), booking: on('booking'),
+    releases: on('releases') && releases.length > 0, members: on('members') && members.length > 0,
+    gallery: on('gallery') && gallery.length > 0, press: on('press') && press.length > 0,
   };
   for (const k of Object.keys(show)) v['vis.' + k] = show[k] ? '' : ' hidden';
 
@@ -370,12 +390,23 @@ async function renderSite(env, override, lang, origin, preview) {
   const label = (id) => plain((c.menu.find((x) => x.id === id) || {}).label) || BLOCKS[id][lang];
   const navItems = (mode) => c.menu.filter((x) => x.mode === mode && show[x.id] && plain(x.label));
   const navLink = (x) => '<a href="#' + BLOCKS[x.id].anchor + '">' + esc(plain(x.label)) + '</a>';
+  const customNav = custom.map((x, i) => [i, plain(x.menu)]).filter((x) => x[1]).map((x) => '<a href="#b-' + (x[0] + 1) + '">' + esc(x[1]) + '</a>');
   const main = navItems('menu'), extraNav = navItems('more');
-  v['nav'] = main.map(navLink).join('') + (extraNav.length
+  v['nav'] = main.map(navLink).join('') + customNav.join('') + (extraNav.length
     ? '<div class="nav-more"><button type="button" aria-expanded="false">' + esc(plain(c.ui.menu_more) || 'More') +
       '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="list">' + extraNav.map(navLink).join('') + '</div></div>'
     : '');
-  v['footer.nav'] = main.concat(extraNav).map(navLink).join('');
+  v['footer.nav'] = main.concat(extraNav).map(navLink).join('') + customNav.join('');
+
+  // оформление и полоса-объявление
+  v['brand.logo'] = esc(safeUrl(c.brand.logo) || '/media/logo.webp');
+  v['brand.logo_footer'] = esc(safeUrl(c.brand.logo_footer) || safeUrl(c.brand.logo) || '/media/logo-sm.webp');
+  v['brand.favicon'] = esc(safeUrl(c.brand.favicon) || '/media/logo-sm.webp');
+  v['hero.now'] = String(c.brand.hero_anim || '') === '1' ? '' : ' data-now="1"';
+  const annUrl = safeUrl(c.announce.url);
+  v['announce'] = on('announce') && plain(c.announce.text)
+    ? '<div class="ann band"><div class="in"><span>' + rt(c.announce.text) + '</span>' + (annUrl && plain(c.announce.link_label) ? '<a href="' + esc(annUrl) + '"' + ext(annUrl) + '>' + esc(plain(c.announce.link_label)) + '</a>' : '') + '</div></div>'
+    : '';
 
   // первый экран
   v['hero.photo_style'] = '--pw:' + cssUrl(c.hero.photo_wide) + ';--pt:' + cssUrl(c.hero.photo_tall || c.hero.photo_wide);
@@ -436,12 +467,77 @@ async function renderSite(env, override, lang, origin, preview) {
   v['news.solo'] = reels.length && news.length ? '' : ' solo';
 
   // клип
-  const yt = ytId(c.video.youtube);
-  const poster = safeUrl(c.video.poster) || (yt ? 'https://i.ytimg.com/vi/' + yt + '/maxresdefault.jpg' : '');
+  // клипы: первый — на большом экране, остальные — превью, по нажатию встают на экран
+  const vids = c.videos.map((x) => {
+    const src = safeUrl(x.src), yt = ytId(x.src), vm = vimeoId(x.src), file = src.startsWith('/f/') || /\.(mp4|webm|mov)(\?|$)/i.test(src) ? src : '';
+    const poster = safeUrl(x.poster) || (yt ? 'https://i.ytimg.com/vi/' + yt + '/hqdefault.jpg' : '');
+    return { x, yt, vm, file, poster, ok: !!(yt || vm || file) };
+  }).filter((x) => x.ok);
+  // у своего видео без обложки кадром служит само видео (полсекунды от начала)
+  const frame = (o) => (o.file && !o.poster ? '<video class="pv" src="' + esc(o.file) + '#t=0.5" muted playsinline preload="metadata" aria-hidden="true"></video>' : '');
+  const screen = (o) => {
+    const attr = o.yt ? ' data-yt="' + esc(o.yt) + '"' : o.vm ? ' data-vimeo="' + esc(o.vm) + '"' : ' data-file="' + esc(o.file) + '"';
+    return '<button type="button" class="screen has"' + attr + ' style="--poster:' + cssUrl(o.poster) + '" aria-label="' + esc(plain(o.x.title) || t.video_alt) + '">' + frame(o) + '<span class="yt">' + PLAY + '</span></button>';
+  };
   v['video.text'] = plain(c.video.text) ? '<p>' + rt(c.video.text) + '</p>' : '';
-  v['video.screen'] = yt
-    ? '<button type="button" class="screen has" data-yt="' + esc(yt) + '" style="--poster:' + cssUrl(poster) + '" aria-label="' + esc(t.video_alt) + '"><span class="yt">' + PLAY + '</span></button>'
+  v['video.screen'] = vids.length
+    ? screen(vids[0])
     : '<div class="screen"><span class="leader"><b id="cnt">3</b></span>' + (plain(c.video.soon) ? '<small>' + esc(plain(c.video.soon)) + '</small>' : '') + '</div>';
+  v['video.list'] = vids.length > 1
+    ? '<div class="vlist">' + (plain(c.video.more) ? '<p class="mono">' + rt(c.video.more) + '</p>' : '') + '<div class="vl">' +
+      vids.map((o, i) => '<button type="button" class="vt' + (i ? '' : ' on') + '" data-vi="' + i + '" style="--poster:' + cssUrl(o.poster) + '">' + frame(o) + '<i>' + PLAY + '</i>' + (plain(o.x.title) ? '<b>' + rt(o.x.title) + '</b>' : '') + '</button>').join('') +
+      '</div>' + vids.map((o, i) => '<template id="vt-' + i + '">' + screen(o) + '</template>').join('') + '</div>'
+    : '';
+
+  // релизы
+  const head = (h, id, cls, inner) => '<section class="' + cls + ' band xs" id="' + id + '"><div class="in">' + (plain(h.tag) ? '<p class="mono">' + rt(h.tag) + '</p>' : '') +
+    '<h2 class="h">' + rt(h.title) + (plain(h.accent) ? ' <em>' + rt(h.accent) + '</em>' : '') + '</h2>' + inner + '</div></section>';
+  v['releases'] = show.releases ? head(c.releases_head, 'releases', 'rels', '<div class="rgrid">' + releases.map((r) => {
+    const u = safeUrl(r.url), tag = u ? 'a' : 'div';
+    const meta = [r.type, r.year].map(plain).filter(Boolean).join(' · ');
+    return '<' + tag + ' class="rel"' + (u ? ' href="' + esc(u) + '"' + ext(u) : '') + '><div class="cv" style="background-image:' + cssUrl(r.cover) + '"></div><b>' + rt(r.title) + '</b>' +
+      (meta ? '<small>' + esc(meta) + '</small>' : '') + (u && plain(c.releases_head.listen) ? '<span>' + esc(plain(c.releases_head.listen)) + ' →</span>' : '') + '</' + tag + '>';
+  }).join('') + '</div>') : '';
+
+  // участники
+  const mh = c.members_head;
+  v['members'] = show.members ? head(mh, 'members', 'members', '<div class="mgrid">' + members.map((m) => {
+    const ph = safeUrl(m.photo);
+    const links = [['Instagram', m.instagram], [plain(m.link_label) || 'Link', m.link]].filter((l) => safeUrl(l[1]))
+      .map((l) => '<a href="' + esc(safeUrl(l[1])) + '" target="_blank" rel="noopener">' + esc(l[0]) + ' ↗</a>').join('');
+    const bio = paras(m.bio);
+    return '<div class="mcard"><div class="ph"' + (ph ? ' style="background-image:' + cssUrl(ph) + '"' : '') + '>' + (ph ? '' : esc(plain(m.name).charAt(0))) + '</div><h3>' + rt(m.name) + '</h3>' +
+      (plain(m.role) ? '<p class="role">' + rt(m.role) + '</p>' : '') + (bio ? '<div class="mbio">' + bio + '</div>' + (plain(m.bio).length > 220 ? '<button type="button" class="mbio-more" data-more="' + esc(plain(mh.more)) + '" data-less="×">' + esc(plain(mh.more)) + '</button>' : '') : '') +
+      (links ? '<div class="ml">' + links + '</div>' : '') + '</div>';
+  }).join('') + '</div>') : '';
+
+  // галерея
+  v['gallery'] = show.gallery ? head(c.gallery_head, 'gallery', 'galls', '<div class="gal">' + gallery.map((g, i) => {
+    const src = esc(safeUrl(g.img));
+    return '<button type="button" data-card="' + src + '"><img src="' + src + '" alt="' + esc(plain(g.caption) || 'Error Noir') + '"' + (i > 5 ? ' loading="lazy"' : '') + '>' + (plain(g.caption) ? '<small>' + rt(g.caption) + '</small>' : '') + '</button>';
+  }).join('') + '</div>') : '';
+
+  // отзывы и пресса
+  v['press'] = show.press ? head(c.press_head, 'press', 'press', '<div class="qgrid">' + press.map((q) => {
+    const u = safeUrl(q.url);
+    const src = plain(q.source) ? (u ? '<a href="' + esc(u) + '" target="_blank" rel="noopener">' + rt(q.source) + '</a>' : rt(q.source)) : (u ? '<a href="' + esc(u) + '" target="_blank" rel="noopener">↗</a>' : '');
+    return '<figure class="q"><blockquote>' + rt(q.text) + '</blockquote>' + (plain(q.author) || src ? '<figcaption>' + (plain(q.author) ? '<b>' + rt(q.author) + '</b>' : '') + src + '</figcaption>' : '') + '</figure>';
+  }).join('') + '</div>') : '';
+
+  // свои блоки
+  v['custom'] = custom.map((b, i) => {
+    const ph = safeUrl(b.photo), u = safeUrl(b.btn_url);
+    const txt = (plain(b.tag) ? '<p class="mono">' + rt(b.tag) + '</p>' : '') + (plain(b.title) ? '<h2 class="h" style="margin-top:12px">' + rt(b.title) + (plain(b.accent) ? ' <em>' + rt(b.accent) + '</em>' : '') + '</h2>' : '') +
+      '<div class="ctext">' + paras(b.text) + '</div>' + (u && plain(b.btn_label) ? '<div class="tix"><a class="tk r" href="' + esc(u) + '"' + ext(u) + '>' + esc(plain(b.btn_label)) + '</a></div>' : '');
+    return '<section class="cust band xs" id="b-' + (i + 1) + '"><div class="in"><div class="cg' + (ph ? (b.side === 'right' ? ' rev' : '') : ' solo') + '">' +
+      (ph ? '<div class="cimg"><img src="' + esc(ph) + '" alt="' + esc(plain(b.title) || 'Error Noir') + '" loading="lazy"></div>' : '') + '<div>' + txt + '</div></div></div></section>';
+  }).join('\n');
+
+  // подвал: строка с примечанием и ссылкой
+  const fu = safeUrl(c.footer.url);
+  v['footer.note'] = plain(c.footer.note) || (fu && plain(c.footer.link_label))
+    ? '<p class="fnote">' + rt(c.footer.note) + (fu && plain(c.footer.link_label) ? ' <a href="' + esc(fu) + '"' + ext(fu) + '>' + esc(plain(c.footer.link_label)) + '</a>' : '') + '</p>'
+    : '';
 
   // о группе
   v['band.bg'] = '--bp:' + cssUrl(c.band.photo);
@@ -452,7 +548,8 @@ async function renderSite(env, override, lang, origin, preview) {
   v['live.bg'] = '--lp:' + cssUrl(c.live.photo);
   let lb = '';
   if (show.booking && plain(c.live.btn_book)) lb += '<a class="tk r" href="#contact">' + esc(plain(c.live.btn_book)) + '</a>';
-  if (safeUrl(c.live.presskit_url) && plain(c.live.presskit_label)) lb += '<a class="tk" href="' + esc(safeUrl(c.live.presskit_url)) + '"' + ext(safeUrl(c.live.presskit_url)) + '>' + esc(plain(c.live.presskit_label)) + '</a>';
+  const kit = safeUrl(c.live.presskit_url) || safeUrl(c.live.presskit_file);
+  if (kit && plain(c.live.presskit_label)) lb += '<a class="tk" href="' + esc(kit) + '" target="_blank" rel="noopener">' + esc(plain(c.live.presskit_label)) + '</a>';
   v['live.btns'] = lb;
   const day = (iso) => { const [, mo, da] = iso.split('-').map(Number); return da + ' ' + t.months[mo - 1]; };
   v['gigs'] = gigs.length
@@ -473,11 +570,19 @@ async function renderSite(env, override, lang, origin, preview) {
     ? '<div class="tix buy"><a class="tk r" href="' + esc(buy) + '"' + ext(buy) + '>' + esc(plain(c.merch.buy_label) || 'Buy') + '</a></div>'
     : (plain(c.merch.soon) ? '<span class="soon">' + esc(plain(c.merch.soon)) + '</span>' : '');
   const rots = [-2, 1.5, -1, 2, -1.5, 1];
+  v['merch.dnav'] = cards.length > 2 ? '<div class="dnav"><button type="button" data-dir="-1" aria-label="' + esc(t.prev) + '"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" data-dir="1" aria-label="' + esc(t.next) + '"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>' : '';
+  v['products'] = products.length ? '<div class="prods">' + (plain(c.merch.products_title) ? '<h3>' + rt(c.merch.products_title) + '</h3>' : '') + '<div class="pgrid">' + products.map((x) => {
+    const u = safeUrl(x.url), ph = safeUrl(x.photo);
+    return '<div class="pcard">' + (ph ? '<button type="button" class="ph" data-card="' + esc(ph) + '" style="background-image:' + cssUrl(ph) + ';cursor:zoom-in;width:100%;padding:0" aria-label="' + esc(plain(x.name)) + '"></button>' : '') + '<h4>' + rt(x.name) + '</h4>' +
+      (plain(x.price) ? '<p class="pr">' + esc(plain(x.price)) + '</p>' : '') + (plain(x.text) ? '<p>' + rt(x.text) + '</p>' : '') +
+      (x.sold === '1' ? '<span class="so">' + esc(plain(c.merch.sold_out)) + '</span>' : u ? '<a class="tk r" href="' + esc(u) + '"' + ext(u) + '>' + esc(plain(x.btn) || plain(c.merch.buy)) + '</a>' : '') + '</div>';
+  }).join('') + '</div></div>' : '';
   v['cards'] = cards.map((x, i) => {
     const src = esc(safeUrl(x.img));
     return '<button type="button" data-card="' + src + '" style="--r:' + rots[i % 6] + 'deg"><img src="' + src + '" alt="' + esc(t.card_alt + (plain(x.name) ? ': ' + plain(x.name) : '')) + '"' + (i > 5 ? ' loading="lazy"' : '') + '>' +
       (plain(x.name) ? '<small>' + rt(x.name) + '</small>' : '') + '</button>';
   }).join('');
+  v['merch.deck'] = cards.length ? '<div class="deck">' + v['cards'] + '</div>' : '';
 
   // контакты: прямые (у формы) и соцсети (у формы и в подвале)
   const k = c.contacts;

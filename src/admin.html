@@ -154,12 +154,12 @@ body.saving .pv-open{bottom:calc(80px + env(safe-area-inset-bottom))}
 </aside>
 </div>
 <button type="button" class="btn pv-open" id="pvOpen">Предпросмотр</button>
-<div class="save" id="save"><span>Есть несохранённые изменения</span><button class="btn" id="saveBtn">Сохранить</button></div>
+<div class="save" id="save"><span>Есть несохранённые изменения</span><button class="btn line" id="undoBtn" style="color:#fff;border-color:#fff;background:transparent">Отменить</button><button class="btn" id="saveBtn">Сохранить</button></div>
 <div class="toast" id="toast"></div>
 
 <script>
 (function(){
-var T='text', TA='textarea', D='date', TM='time', U='url', IMG='image', SEL='select', AUD='audio', VID='video';
+var T='text', TA='textarea', D='date', TM='time', U='url', IMG='image', SEL='select', AUD='audio', VID='video', PDF='pdf';
 var FMT_HINT='Оформление: выделите слово и нажмите Ж (жирный) или К (курсив). Enter — новая строка, пустая строка — новый абзац.';
 var LABELS=[['sun','Солнце с обложки'],['moon','Луна с обложки'],['custom','Своя картинка (ниже)']];
 var SECTIONS=[
@@ -168,6 +168,11 @@ var SECTIONS=[
    ['tag','Строка над заголовком'],['title','Заголовок'],['accent','Конец заголовка (красным)'],
    ['btn_listen','Кнопка «Слушать»',T,'Ведёт по ссылке из вкладки «Сингл»'],['btn_video','Кнопка «Клип»',T,'Видна, если включён блок «Клип»'],['btn_book','Кнопка «Пригласить»',T,'Ведёт к форме букинга'],
    ['hear','Кнопка фрагмента песни',T,'Видна, если во вкладке «Сингл» загружен фрагмент'],['hear_on','Та же кнопка, пока играет']]},
+ {id:'brand',title:'Оформление',obj:'brand',hint:'Логотипы, иконка сайта во вкладке браузера и поведение первого экрана. Пустое поле — стандартный логотип Error Noir.',
+  fields:[['logo','Логотип в затмении',IMG,'PNG с прозрачным фоном или SVG, светлый'],['logo_footer','Логотип в подвале',IMG,'Если пусто — тот же, что в затмении'],['favicon','Иконка сайта',IMG,'Квадратная, 512×512, видна во вкладке браузера'],
+   ['hero_anim','Первый экран',SEL,null,{options:[['1','Затмение появляется по центру и уходит влево'],['','Сразу в углу, без анимации']]}]],
+  vis:'announce',visLabel:'Показывать полосу-объявление над первым экраном',
+  parts:[{obj:'announce',title:'Полоса-объявление',hint:'Тонкая красная строка в самом верху сайта: новость, концерт, предзаказ.',fields:[['text','Текст'],['link_label','Текст ссылки'],['url','Ссылка',U]]}]},
  {id:'nav',title:'Меню',custom:'menu',hint:'Здесь все блоки главной страницы (кроме первого экрана — на него ведёт логотип внизу). Для каждого: показывать ли блок на сайте, где он в меню — в самом меню, под «Ещё» или нигде, — и как называется пункт. Порядок пунктов меняется стрелками. Порядок блоков на странице не меняется.',
   parts:[{obj:'ui',title:'Кнопка «Ещё»',hint:'Если хотя бы один пункт стоит «Под „Ещё“», в меню появится эта кнопка с выпадающим списком. На телефоне все пункты идут одним списком.',fields:[['menu_more','Название кнопки']]}]},
  {id:'stream',title:'Стриминг',obj:'stream',vis:'stream',visLabel:'Показывать красную полосу со стримингами',hint:'Красная полоса сразу под первым экраном: строка слева и кнопки площадок справа.',
@@ -180,6 +185,11 @@ var SECTIONS=[
    ['audio','Фрагмент песни',AUD,'MP3, до 24 МБ. Лучше 30–40 секунд'],['play','Кнопка на пластинке'],['playing','Та же кнопка, пока играет'],
    ['f1_label','Факт 1: подпись'],['f1','Факт 1: значение'],['f2_label','Факт 2: подпись'],['f2','Факт 2: значение'],['f3_label','Факт 3: подпись'],['f3','Факт 3: значение'],
    ['btn_listen','Кнопка «Слушать»'],['listen_url','Ссылка «Слушать»',U,'Она же — у кнопки на первом экране'],['btn_video','Кнопка «Клип»']]},
+ {id:'releases',title:'Релизы',list:'releases',vis:'releases',hint:'Дискография: синглы, EP, альбомы. Блок появляется под пластинкой, как только добавлен хотя бы один релиз.',
+  item:function(x){return (x.year?x.year+' · ':'')+(x.title||'Новый релиз');},
+  fields:[['cover','Обложка',IMG,'Квадратная'],['title','Название',T,null,{shared:1}],['type','Тип',T,'Single, EP, Album'],['year','Год',T,null,{shared:1}],['url','Ссылка «Слушать»',U]],
+  blank:{cover:'',title:'',type:'Single',year:'',url:''},top:1,
+  parts:[{obj:'releases_head',title:'Заголовок блока',fields:[['title','Заголовок'],['accent','Конец заголовка (красным)'],['listen','Подпись ссылки']]}]},
  {id:'news',title:'Новости',list:'news',vis:'news',hint:'Лента слева в блоке «Новости и бэкстейдж». Порядок — как здесь, новое ставьте наверх (кнопка «Добавить» добавляет сверху).',
   item:function(x){return (x.date?x.date+' · ':'')+(x.title||'Новая новость');},
   fields:[['date','Дата или пометка',T,'Например: 31.10.2026 или Soon'],['title','Заголовок'],['text','Текст',TA],['tag','Ярлык',T,'Красная плашка, например coming soon. Необязательно'],['url','Ссылка',U,'Необязательно'],['link','Текст ссылки',T,'Например: Listen']],
@@ -190,20 +200,46 @@ var SECTIONS=[
   fields:[['video','Ролик',VID],['poster','Обложка',IMG,'Вертикальная 9:16',{tall:1}],['caption','Подпись',T,'Необязательно; на телефоне не показывается']],
   blank:{video:'',poster:'',caption:''},
   parts:[{obj:'news_head',title:'Подписи',fields:[['reels_title','Строка над роликами'],['reels_soon','Подпись, пока ролика нет']]}]},
- {id:'video',title:'Клип',obj:'video',vis:'video',hint:'Вставьте ссылку на клип в YouTube — на сайте будет кадр с кнопкой, по нажатию клип играет прямо на странице. Пока ссылки нет, показывается отсчёт 3-2-1 и подпись «скоро».',
-  fields:[['title','Заголовок'],['accent','Конец заголовка (красным)'],['text','Описание',TA],['youtube','Ссылка на YouTube',U],['poster','Свой кадр',IMG,'Необязательно: без него берётся обложка с YouTube'],['soon','Подпись, пока клипа нет']]},
+ {id:'video',title:'Видео',obj:'video',vis:'video',list:'videos',listTitle:'Клипы и видео',hint:'Клипы и концертные видео. Первое в списке — на большом экране, остальные — превью под ним: по нажатию встают на экран и играют прямо на странице. Каждое видео — ссылка на YouTube или Vimeo, либо свой файл MP4 до 24 МБ (длинный клип лучше выложить на YouTube). Пока видео нет, показывается отсчёт 3-2-1.',
+  fields:[['title','Заголовок'],['accent','Конец заголовка (красным)'],['text','Описание',TA],['soon','Подпись, пока видео нет'],['more','Строка над превью']],
+  item:function(x,i){return (i===0?'Главное · ':'')+(x.title||'Видео '+(i+1));},
+  listFields:function(){return [['title','Название'],['src','Видео',VID,null,{ph:'Ссылка на YouTube или Vimeo'}],['poster','Свой кадр',IMG,'Необязательно для YouTube: без него берётся обложка оттуда']];},
+  blank:{title:'',src:'',poster:''}},
  {id:'band',title:'О группе',obj:'band',vis:'band',hint:'Блок «Who we are»: большое фото группы и текст.',
   fields:[['tag','Строка над заголовком'],['title','Заголовок'],['accent','Конец заголовка (красным)'],['text','Текст',TA],['photo','Фото группы',IMG,'Горизонтальное; головы не у самого верхнего края — на широких экранах низ кадра обрезается']]},
+ {id:'members',title:'Участники',list:'members',vis:'members',hint:'Карточки участников под блоком «О группе»: фото, имя, инструмент, рассказ. Блок появляется, когда добавлен хотя бы один участник.',
+  item:function(x){return (x.name||'Новый участник')+(x.role?' · '+x.role:'');},
+  fields:[['photo','Фото',IMG,'Вертикальное 4:5',{tall:1}],['name','Имя'],['role','Инструмент или роль',T,'Например: Vocals'],['bio','О себе',TA,'Длинный текст сворачивается, дальше «Читать ещё»'],['instagram','Instagram',U],['link','Ещё ссылка',U],['link_label','Подпись ещё одной ссылки',T,null,{shared:1}]],
+  blank:{photo:'',name:'',role:'',bio:'',instagram:'',link:'',link_label:''},
+  parts:[{obj:'members_head',title:'Заголовок блока',fields:[['title','Заголовок'],['accent','Конец заголовка (красным)'],['more','Кнопка «Читать ещё»']]}]},
+ {id:'gallery',title:'Галерея',list:'gallery',vis:'gallery',multi:1,hint:'Фотогалерея после блока «О группе». Фото открываются крупно по нажатию. Можно загрузить сразу несколько — кнопка ниже.',
+  item:function(x,i){return 'Фото '+(i+1)+(x.caption?' · '+x.caption:'');},
+  fields:[['img','Фото',IMG],['caption','Подпись',T,'Необязательно']],blank:{img:'',caption:''},
+  parts:[{obj:'gallery_head',title:'Заголовок блока',fields:[['title','Заголовок'],['accent','Конец заголовка (красным)']]}]},
  {id:'live',title:'Концерты',list:'gigs',vis:'live',listTitle:'Концерты',hint:'Карточка-афиша в блоке «На сцене». Прошедшие концерты скрываются сами, удалять их не обязательно. Пока концертов нет, в карточке — «скоро» и «Ваш город?».',
   item:function(x){return (x.date?fmtDate(x.date)+' · ':'')+(x.city||'Новый концерт')+(x.venue?', '+x.venue:'');},
   fields:[['date','Дата',D],['time','Время',TM],['city','Город'],['venue','Площадка'],['note','Примечание',T,'Например: с группой …'],['tickets_url','Ссылка на билеты',U],['tickets_label','Текст кнопки билетов',T,'Если пусто — общая подпись ниже']],
   blank:{date:'',time:'20:00',city:'',venue:'',note:'',tickets_url:'',tickets_label:''},top:1,
-  parts:[{obj:'live',title:'Тексты блока',fields:[['title','Заголовок'],['accent','Конец заголовка (красным)'],['text','Текст',TA],['photo','Фон блока',IMG,'Фото сильно затемняется'],['btn_book','Кнопка «Пригласить»'],['presskit_label','Кнопка пресс-кита'],['presskit_url','Ссылка на пресс-кит',U,'Без ссылки кнопки нет'],
+  parts:[{obj:'live',title:'Тексты блока',fields:[['title','Заголовок'],['accent','Конец заголовка (красным)'],['text','Текст',TA],['photo','Фон блока',IMG,'Фото сильно затемняется'],['btn_book','Кнопка «Пригласить»'],['presskit_label','Кнопка пресс-кита'],['presskit_url','Ссылка на пресс-кит',U,'Например, на Google Диск. Или загрузите PDF ниже'],['presskit_file','Пресс-кит файлом',PDF,'PDF до 24 МБ'],
     ['card_tag','Карточка: верхняя строка'],['card_title','Карточка: заголовок'],['tickets','Кнопка билетов по умолчанию'],['tba','Вместо даты, когда концертов нет'],['empty_title','Нет концертов: строка 1'],['empty_text','Нет концертов: пояснение 1'],['ask_title','Нет концертов: строка 2'],['ask_text','Нет концертов: пояснение 2']]}]},
+ {id:'press',title:'Отзывы и пресса',list:'press',vis:'press',hint:'Цитаты из статей, отзывы зрителей и организаторов. Только настоящие и с согласия автора. Блок появляется, когда добавлена хотя бы одна цитата.',
+  item:function(x){return x.author||((x.text||'Новая цитата').slice(0,40)+'…');},
+  fields:[['text','Цитата',TA],['author','Кто',T,'Например: Анна, промоутер'],['source','Источник',T,'Например: Rolling Stone Georgia'],['url','Ссылка на источник',U]],
+  blank:{text:'',author:'',source:'',url:''},
+  parts:[{obj:'press_head',title:'Заголовок блока',fields:[['tag','Строка над заголовком'],['title','Заголовок'],['accent','Конец заголовка (красным)']]}]},
  {id:'merch',title:'Мерч',list:'cards',vis:'merch',listTitle:'Карты колоды',hint:'Блок с колодой метафорических карт. Карту можно открыть на сайте крупно. Когда колода появится в продаже — вставьте ссылку, и вместо «Coming soon» будет кнопка.',
   item:function(x,i){return (i+1)+'. '+(x.name||'Карта');},
   fields:[['img','Карта',IMG,'Вертикальная',{tall:1}],['name','Название карты']],blank:{img:'',name:''},
-  parts:[{obj:'merch',title:'Тексты блока',fields:[['tag','Строка над заголовком'],['title','Заголовок'],['accent','Конец заголовка (красным)'],['text','Текст',TA],['soon','Плашка «скоро»',T,'Показывается, пока нет ссылки на покупку'],['buy_label','Кнопка покупки'],['buy_url','Ссылка на покупку',U]]}]},
+  parts:[{obj:'merch',title:'Тексты блока',fields:[['tag','Строка над заголовком'],['title','Заголовок'],['accent','Конец заголовка (красным)'],['text','Текст',TA],['soon','Плашка «скоро»',T,'Показывается, пока нет ссылки на покупку'],['buy_label','Кнопка покупки'],['buy_url','Ссылка на покупку',U]]},
+   {obj:'merch',title:'Подписи товаров',fields:[['products_title','Заголовок над товарами'],['buy','Кнопка «Купить» по умолчанию'],['sold_out','Плашка «нет в наличии»']]}],
+  extra:[{list:'products',listTitle:'Товары',vis:'products',visLabel:'Показывать товары',hint:'Футболки, винил, значки — всё, кроме колоды. Показываются под картами.',
+   item:function(x){return (x.name||'Новый товар')+(x.price?' · '+x.price:'');},
+   fields:[['photo','Фото',IMG,'Квадратное'],['name','Название'],['price','Цена',T,'Например: 60 ₾ / $25',{shared:1}],['text','Описание',TA],['url','Ссылка на покупку',U],['btn','Текст кнопки',T,'Если пусто — общая подпись'],['sold','Наличие',SEL,null,{options:[['','В наличии'],['1','Нет в наличии']]}]],
+   blank:{photo:'',name:'',price:'',text:'',url:'',btn:'',sold:''}}]},
+ {id:'custom',title:'Свои блоки',list:'custom',vis:'custom',visLabel:'Показывать свои блоки',hint:'Любые дополнительные разделы на все случаи: тур, краудфандинг, благодарности, вакансия, акция. Встают перед формой букинга, в порядке как здесь. Если заполнить «Пункт меню», блок появится в меню.',
+  item:function(x,i){return 'Блок '+(i+1)+(x.title?' · '+x.title:'');},
+  fields:[['menu','Пункт меню',T,'Необязательно'],['tag','Строка над заголовком'],['title','Заголовок'],['accent','Конец заголовка (красным)'],['text','Текст',TA],['photo','Фото',IMG,'Необязательно'],['side','Где фото',SEL,null,{options:[['left','Слева'],['right','Справа']]}],['btn_label','Кнопка: текст'],['btn_url','Кнопка: ссылка',U]],
+  blank:{menu:'',tag:'',title:'',accent:'',text:'',photo:'',side:'left',btn_label:'',btn_url:''}},
  {id:'booking',title:'Букинг',obj:'booking',vis:'booking',hint:'Блок «Контакты» внизу страницы: текст, прямые контакты (из вкладки «Контакты») и форма заявки. Заявки приходят во вкладку «Заявки».',
   fields:[['tag','Строка над заголовком'],['title','Заголовок'],['accent','Конец заголовка (красным)'],['text','Текст',TA],['write_us','Строка над контактами']],
   parts:[{obj:'booking',title:'Форма',fields:[['f_name','Поле 1: подпись'],['f_name_ph','Поле 1: подсказка'],['f_contact','Поле 2: подпись'],['f_contact_ph','Поле 2: подсказка'],['f_msg','Поле 3: подпись'],['f_msg_ph','Поле 3: подсказка'],['f_send','Кнопка'],['form_done','Ответ после отправки'],['err_fill','Ошибка: не заполнено',TA],['err_send','Ошибка: не отправилось',TA]]}]},
@@ -214,8 +250,9 @@ var SECTIONS=[
   blank:{type:'email',value:'',label:''}},
  {id:'seo',title:'SEO и подвал',obj:'seo',hint:'Как сайт выглядит в Google и в превью ссылки в мессенджерах, и подпись внизу страницы.',
   fields:[['title','Заголовок вкладки и поиска',T,'До 60 знаков'],['desc','Описание для поиска',TA,'Около 150 знаков. Оформление здесь не работает'],['image','Картинка для превью ссылки',IMG,'1200×630. Если нет — фото первого экрана']],
-  parts:[{obj:'footer',title:'Подвал',fields:[['copy','Текст после © и года']]}]},
- {id:'orders',title:'Заявки'}
+  parts:[{obj:'footer',title:'Подвал',fields:[['note','Строка в подвале',T,'Например: Pre-order the deck now'],['link_label','Ссылка в строке: текст'],['url','Ссылка в строке',U],['copy','Текст после © и года']]}]},
+ {id:'orders',title:'Заявки'},
+ {id:'backup',title:'Копия'}
 ];
 var CONTACT_TYPES=[['email','Почта'],['telegram','Telegram'],['whatsapp','WhatsApp'],['phone','Телефон'],['link','Ссылка']];
 var MONTHS=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
@@ -241,19 +278,19 @@ function tabs(){
   });
 }
 
-function isShared(base,type,opt){return type===U||type===D||type===TM||type===IMG||type===SEL||type===AUD||type===VID||opt.shared||SHARED[base];}
+function isShared(base,type,opt){return type===U||type===D||type===TM||type===IMG||type===SEL||type===AUD||type===VID||type===PDF||opt.shared||SHARED[base];}
 function field(obj,f){
   var base=f[0],label=f[1],type=f[2]||T,help=f[3],opt=f[4]||{};
   var shared=isShared(base,type,opt);
   var key=(lang==='ru'&&!shared)?base+'_ru':base;
   var wrap=el('label',{class:'f'});
-  if(type===TA||type===IMG||type===AUD||type===VID)wrap.classList.add('wide');
+  if(type===TA||type===IMG||type===AUD||type===VID||type===PDF)wrap.classList.add('wide');
   var row=el('div',{class:'f-row'});
   var lab=el('span',{text:label+(lang==='ru'&&!shared?' · RU':'')});
   if(lang==='ru'&&shared)lab.appendChild(el('i',{class:'shared',text:'общее для EN и RU'}));
   row.appendChild(lab);wrap.appendChild(row);
   if(type===IMG){wrap.appendChild(imageField(obj,key,opt.tall));}
-  else if(type===AUD||type===VID){wrap.appendChild(mediaField(obj,key,type));}
+  else if(type===AUD||type===VID||type===PDF){wrap.appendChild(mediaField(obj,key,type,opt));}
   else if(type===SEL){
     var sel=el('select');(opt.options||[]).forEach(function(o){var op=el('option',{value:o[0],text:o[1]});if(obj[key]===o[0])op.selected=true;sel.appendChild(op);});
     sel.addEventListener('change',function(){obj[key]=sel.value;setDirty(true);});
@@ -315,23 +352,24 @@ function imageField(obj,key,tall){
   return box;
 }
 
-var EXT_TYPES={mp3:'audio/mpeg',m4a:'audio/mp4',aac:'audio/aac',ogg:'audio/ogg',wav:'audio/wav',mp4:'video/mp4',webm:'video/webm',mov:'video/quicktime'};
-function mediaField(obj,key,type){
-  var isAud=type===AUD, box=el('div',{class:'media'});
+var EXT_TYPES={pdf:'application/pdf',mp3:'audio/mpeg',m4a:'audio/mp4',aac:'audio/aac',ogg:'audio/ogg',wav:'audio/wav',mp4:'video/mp4',webm:'video/webm',mov:'video/quicktime'};
+function mediaField(obj,key,type,opt){
+  opt=opt||{};var isAud=type===AUD, isPdf=type===PDF, box=el('div',{class:'media'});
   var curEl=el('div',{class:'cur'}), player=null;
   var row=el('div',{class:'row'});
   var urlInp=null;
-  if(!isAud){urlInp=el('input',{type:'url',placeholder:'Ссылка на YouTube Shorts, Instagram или TikTok'});urlInp.value=/^\/f\//.test(obj[key]||'')?'':(obj[key]||'');
+  if(type===VID){urlInp=el('input',{type:'url',placeholder:opt.ph||'Ссылка на YouTube Shorts, Instagram или TikTok'});urlInp.value=/^\/f\//.test(obj[key]||'')?'':(obj[key]||'');
     urlInp.addEventListener('input',function(){obj[key]=urlInp.value.trim();paint();setDirty(true);});row.appendChild(urlInp);}
-  var file=el('input',{type:'file',accept:isAud?'audio/*,.mp3,.m4a':'video/mp4,video/webm,video/quicktime,.mp4,.mov,.webm'});
-  var label=isAud?'Загрузить звук':'Загрузить видео';
+  var file=el('input',{type:'file',accept:isPdf?'application/pdf,.pdf':isAud?'audio/*,.mp3,.m4a':'video/mp4,video/webm,video/quicktime,.mp4,.mov,.webm'});
+  var label=isPdf?'Загрузить PDF':isAud?'Загрузить звук':'Загрузить видео';
   var up=el('label',{class:'btn line small'},[label,file]);
   var rm=el('button',{type:'button',class:'del',text:'Убрать',onclick:function(e){e.preventDefault();obj[key]='';if(urlInp)urlInp.value='';paint();setDirty(true);}});
   row.appendChild(up);row.appendChild(rm);
   function paint(){
     var v=obj[key]||'';
     if(player){player.remove();player=null;}
-    if(!v){curEl.textContent=isAud?'Звук не загружен — кнопок проигрывания на сайте не будет':'Ролика нет';}
+    if(isPdf){curEl.textContent='';curEl.appendChild(v?el('a',{href:v,target:'_blank',rel:'noopener',text:'Загруженный файл ↗'}):document.createTextNode('Файл не загружен'));return;}
+    if(!v){curEl.textContent=isAud?'Звук не загружен — кнопок проигрывания на сайте не будет':'Видео нет';}
     else if(/^\/(f|media)\//.test(v)){curEl.textContent=isAud?'Загруженный файл:':'Загруженный ролик:';player=el(isAud?'audio':'video',{src:v,controls:'',preload:'none'});if(!isAud){player.style.maxWidth='180px';player.style.borderRadius='8px';}box.insertBefore(player,row);}
     else curEl.textContent='Ссылка: откроется в новой вкладке';
   }
@@ -345,7 +383,7 @@ function mediaField(obj,key,type){
     x.upload.onprogress=function(e){if(e.lengthComputable)up.firstChild.textContent='Загружаю… '+Math.round(e.loaded/e.total*100)+'%';};
     x.onload=function(){var j={};try{j=JSON.parse(x.responseText);}catch(e){}
       if(x.status===401){location.reload();return;}
-      if(x.status>=200&&x.status<300&&j.url){obj[key]=j.url;if(urlInp)urlInp.value='';paint();setDirty(true);toast((isAud?'Звук':'Видео')+' загружено — не забудьте сохранить');}
+      if(x.status>=200&&x.status<300&&j.url){obj[key]=j.url;if(urlInp)urlInp.value='';paint();setDirty(true);toast((isPdf?'Файл':isAud?'Звук':'Видео')+' загружен'+(isPdf?'':'о')+' — не забудьте сохранить');}
       else toast('Не получилось: '+(j.error||'ошибка '+x.status));
       up.firstChild.textContent=label;file.value='';};
     x.onerror=function(){toast('Не получилось: нет связи');up.firstChild.textContent=label;file.value='';};
@@ -396,10 +434,25 @@ function listBlock(s,arr,fields){
     box.appendChild(el('div',{class:'card'},[head,g]));
   });
   if(!arr.length)box.appendChild(el('p',{class:'empty',text:'Пока пусто'}));
-  box.appendChild(el('button',{type:'button',class:'btn line',onclick:function(){arr[s.top?'unshift':'push'](JSON.parse(JSON.stringify(s.blank)));setDirty(true);render();}},['+ Добавить']));
+  var add=el('div',{style:'display:flex;gap:10px;flex-wrap:wrap'});
+  add.appendChild(el('button',{type:'button',class:'btn line',onclick:function(){arr[s.top?'unshift':'push'](JSON.parse(JSON.stringify(s.blank)));setDirty(true);render();}},['+ Добавить']));
+  if(s.multi){
+    var mf=el('input',{type:'file',accept:'image/*',multiple:''});mf.style.display='none';
+    var ml=el('label',{class:'btn',style:'cursor:pointer'},['Загрузить несколько фото',mf]);
+    mf.addEventListener('change',function(){
+      var files=[].slice.call(mf.files);if(!files.length)return;var done=0;
+      ml.firstChild.textContent='Загружаю… 0 из '+files.length;
+      files.reduce(function(p,f){return p.then(function(){return shrink(f,2400,'image/jpeg').then(function(b){return fetch('/api/admin/image',{method:'POST',headers:{'content-type':'image/jpeg'},body:b,credentials:'same-origin'});})
+        .then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.error);var it=JSON.parse(JSON.stringify(s.blank));it.img=j.url;arr.push(it);done++;ml.firstChild.textContent='Загружаю… '+done+' из '+files.length;});})
+        .catch(function(e){toast(f.name+': '+e.message);});});},Promise.resolve())
+        .then(function(){setDirty(true);render();toast('Загружено фото: '+done+' — не забудьте сохранить');});
+    });
+    add.appendChild(ml);
+  }
+  box.appendChild(add);
   return box;
 }
-var BLOCK_NAMES={music:'Сингл (пластинка)',news:'Новости и ролики',video:'Клип',band:'О группе',live:'Концерты',merch:'Мерч',booking:'Букинг и контакты'};
+var BLOCK_NAMES={releases:'Релизы',members:'Участники',gallery:'Галерея',press:'Отзывы и пресса',music:'Сингл (пластинка)',news:'Новости и ролики',video:'Клип',band:'О группе',live:'Концерты',merch:'Мерч',booking:'Букинг и контакты'};
 var MODES=[['menu','В меню'],['more','Под «Ещё»'],['','Не в меню']];
 function menuEditor(){
   var arr=data.menu,box=el('div',{class:'card menu-ed'});
@@ -435,6 +488,7 @@ function render(){
   if(s.id!=='orders'&&s.id!=='nav')m.appendChild(el('p',{class:'hint fmt-note',text:FMT_HINT}));
   if(s.id!=='orders')m.appendChild(el('p',{class:'enbar',text:'Вы правите русскую версию сайта (адрес /ru). Если поле пустое, там покажется английский текст. Фото, звук, видео, даты, ссылки и контакты общие для обоих языков.'}));
   if(s.id==='orders')return renderOrders(m);
+  if(s.id==='backup')return renderBackup(m);
   if(s.custom==='menu')m.appendChild(menuEditor());
   if(s.vis)m.appendChild(visCard(s.vis,s.visLabel));
   if(s.obj)m.appendChild(objCard(data[s.obj],s.fields));
@@ -443,6 +497,21 @@ function render(){
     m.appendChild(listBlock(s,data[s.list],s.listFields?s.listFields():s.fields));
   }
   (s.parts||[]).forEach(function(p){m.appendChild(objCard(data[p.obj],p.fields,p.title,p.hint));});
+  (s.extra||[]).forEach(function(x){
+    m.appendChild(el('h2',{class:'h2s',text:x.listTitle}));
+    if(x.hint)m.appendChild(el('p',{class:'hint',text:x.hint}));
+    if(x.vis)m.appendChild(visCard(x.vis,x.visLabel));
+    m.appendChild(listBlock(x,data[x.list],x.fields));
+  });
+}
+function renderBackup(m){
+  m.appendChild(el('p',{class:'hint',text:'Все тексты, ссылки и настройки сайта одним файлом. Сохраните копию перед большими правками — если что-то пойдёт не так, её можно вернуть. Фото, звук и видео в копию не входят: они остаются на сайте, в копии — ссылки на них.'}));
+  var dl=el('button',{type:'button',class:'btn',text:'Скачать копию'});
+  dl.addEventListener('click',function(){var b=new Blob([JSON.stringify(data,null,1)],{type:'application/json'});var a=el('a',{href:URL.createObjectURL(b),download:'errornoir-'+today()+'.json'});document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},500);});
+  var f=el('input',{type:'file',accept:'application/json,.json'});f.style.display='none';
+  var up=el('label',{class:'btn line',style:'cursor:pointer'},['Вернуть из копии',f]);
+  f.addEventListener('change',function(){var x=f.files[0];if(!x)return;x.text().then(function(t){var j=JSON.parse(t);if(!j||typeof j!=='object'||!j.hero)throw new Error('это не копия сайта');data=j;setDirty(true);toast('Копия загружена — проверьте и нажмите «Сохранить»');}).catch(function(e){toast('Не получилось: '+e.message);}).then(function(){f.value='';});});
+  m.appendChild(el('div',{class:'card',style:'display:flex;gap:12px;flex-wrap:wrap'},[dl,up]));
 }
 
 function renderOrders(m){
@@ -474,7 +543,7 @@ $('lnRu').addEventListener('click',function(){setLang('ru');});
 $('lnEn').addEventListener('click',function(){setLang('en');});
 
 /* ---------- предпросмотр ---------- */
-var ANCHOR={hero:'#scene',nav:'#scene',stream:'.stream',single:'#music',news:'#news',reels:'#news',video:'#video',band:'#band',live:'#live',merch:'#merch',booking:'#contact',contacts:'#contact',seo:'footer'};
+var ANCHOR={brand:'#scene',releases:'#releases',members:'#members',gallery:'#gallery',press:'#press',custom:'.cust',hero:'#scene',nav:'#scene',stream:'.stream',single:'#music',news:'#news',reels:'#news',video:'#video',band:'#band',live:'#live',merch:'#merch',booking:'#contact',contacts:'#contact',seo:'footer'};
 var pvMode='desk', pvTimer=null, pvSeq=0;
 function pvVisible(){return innerWidth>=1180||$('pv').classList.contains('open');}
 function schedulePreview(ms){clearTimeout(pvTimer);pvTimer=setTimeout(refreshPreview,ms==null?600:ms);}
@@ -486,7 +555,7 @@ function fitPreview(){
 }
 function refreshPreview(){
   var lay=document.querySelector('.layout');
-  var show=cur!=='orders'&&data;lay.classList.toggle('no-pv',!show);$('pvOpen').hidden=!show;$('pvNote').textContent=(lang==='ru'?'русская версия · ':'')+'так будет после сохранения';
+  var show=cur!=='orders'&&cur!=='backup'&&data;lay.classList.toggle('no-pv',!show);$('pvOpen').hidden=!show;$('pvNote').textContent=(lang==='ru'?'русская версия · ':'')+'так будет после сохранения';
   if(!show||!pvVisible())return;
   fitPreview();
   var seq=++pvSeq, f=$('pvFrame');
@@ -514,6 +583,11 @@ $('pvOpen').addEventListener('click',function(){$('pv').classList.add('open');if
 $('pvClose').addEventListener('click',function(){$('pv').classList.remove('open');});
 addEventListener('resize',function(){fitPreview();});
 
+$('undoBtn').addEventListener('click',function(){
+  var b=$('undoBtn');if(!b.dataset.sure){b.dataset.sure='1';b.textContent='Точно отменить?';setTimeout(function(){delete b.dataset.sure;b.textContent='Отменить';},3000);return;}
+  api('content').then(function(d){data=d;setDirty(false);render();schedulePreview(0);toast('Изменения отменены');});
+  delete b.dataset.sure;b.textContent='Отменить';
+});
 $('saveBtn').addEventListener('click',function(){
   var b=$('saveBtn');b.disabled=true;b.textContent='Сохраняю…';
   api('content',{method:'PUT',headers:{'content-type':'application/json'},body:JSON.stringify(data)})

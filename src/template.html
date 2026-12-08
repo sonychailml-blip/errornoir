@@ -5,7 +5,7 @@
 <link rel="alternate" hreflang="en" href="{{t.origin}}/"><link rel="alternate" hreflang="ru" href="{{t.origin}}/ru"><link rel="alternate" hreflang="x-default" href="{{t.origin}}/">
 <meta property="og:type" content="website"><meta property="og:title" content="{{seo.title}}"><meta property="og:description" content="{{seo.desc}}"><meta property="og:url" content="{{t.url}}"><meta property="og:image" content="{{seo.image}}"><meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#120E0D">
-<link rel="icon" href="/media/logo-sm.webp" type="image/webp">
+<link rel="icon" href="{{brand.favicon}}">
 <link rel="preload" href="/fonts/ENW.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <script type="application/ld+json">{{{jsonld}}}</script>
@@ -398,16 +398,84 @@ body{font-size:21px;line-height:1.6}
 .foot .links{justify-content:center;margin:0 0 18px}
 .foot .city{margin-bottom:8px}
 @media(max-width:900px){.booking .in{grid-template-columns:minmax(0,1fr)}}
+
+/* ===== дополнительные блоки ===== */
+.ann{background:var(--blood);color:var(--paper-hi);text-align:center;font:400 13px/1.4 var(--m);letter-spacing:.06em;padding-block:10px;padding-top:calc(10px + env(safe-area-inset-top,0px))}
+.ann a{color:var(--gold);margin-left:10px;text-transform:uppercase;letter-spacing:.12em}
+.xs{padding-block:clamp(84px,9vw,128px);border-top:1px solid #2a201e}
+.xs .mono{color:var(--gold)}
+.xs .h{margin:12px 0 clamp(28px,4vw,48px)}
+.rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:clamp(18px,2.6vw,34px)}
+.rel{display:block;text-decoration:none;color:inherit}
+.rel .cv{aspect-ratio:1;background:#1a1311 center/cover;border:1px solid #3a2c28;box-shadow:0 18px 40px rgba(0,0,0,.5);transition:transform .25s}
+a.rel:hover .cv{transform:translateY(-4px) rotate(-1deg)}
+.rel b{display:block;font:600 26px/1.1 var(--d);margin-top:16px}
+.rel small{display:block;font:400 13px/1.4 var(--m);color:var(--ash);letter-spacing:.06em;margin-top:6px}
+.rel span{display:inline-block;margin-top:10px;font:400 12px/1 var(--m);letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
+.vlist{margin-top:28px}
+.vlist .mono{color:var(--gold);margin-bottom:14px}
+.vl{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+.vt{position:relative;display:block;aspect-ratio:16/9;border:1px solid #3a2c28;background:#0e0a09 var(--poster) center/cover;cursor:pointer;color:var(--paper-hi);text-align:left;padding:0;overflow:hidden}
+.vt::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 40%,rgba(10,7,6,.9))}
+.vt.on{outline:2px solid var(--red);outline-offset:3px}
+.vt b{position:absolute;left:12px;right:12px;bottom:10px;z-index:1;font:600 19px/1.1 var(--d)}
+.vt i{position:absolute;left:12px;top:10px;z-index:1;width:34px;height:34px;border-radius:50%;background:var(--red);display:grid;place-items:center}
+.vt i svg{width:13px;fill:var(--paper-hi);margin-left:2px}
+.screen video{position:absolute;inset:0;width:100%;height:100%;background:#000}
+.screen .pv,.vt .pv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;background:#0e0a09}
+.vt i,.vt b{z-index:2}.vt::after{z-index:1}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:clamp(20px,3vw,36px)}
+.mcard .ph{aspect-ratio:4/5;background:#1a1311 center/cover;border:1px solid #3a2c28;display:grid;place-items:center;font:600 72px/1 var(--d);color:#5a4232}
+.mcard h3{font:600 30px/1.05 var(--d);margin-top:16px}
+.mcard .role{font:400 13px/1.4 var(--m);letter-spacing:.1em;text-transform:uppercase;color:var(--gold);margin-top:6px}
+.mcard .mbio{color:#CDB89A;font-size:18px;margin-top:10px;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.mcard.open .mbio{display:block}
+.mcard .mbio p+p{margin-top:10px}
+.mbio-more{background:none;border:0;padding:0;margin-top:8px;color:var(--gold);font:400 12px/1 var(--m);letter-spacing:.12em;text-transform:uppercase;cursor:pointer}
+.mcard .ml{display:flex;gap:12px;margin-top:10px;font:400 12px/1 var(--m);letter-spacing:.08em}
+.mcard .ml a{color:var(--paper)}
+.gal{columns:3 260px;column-gap:14px}
+.gal button{display:block;width:100%;margin:0 0 14px;padding:0;border:0;background:none;cursor:zoom-in;break-inside:avoid}
+.gal img{display:block;width:100%;height:auto;border:1px solid #2e2422}
+.gal small{display:block;text-align:left;font:400 12px/1.4 var(--m);color:var(--ash);margin-top:6px}
+.qgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:clamp(18px,2.6vw,30px)}
+.q{position:relative;background:var(--paper);color:var(--ink);padding:clamp(26px,3vw,36px);border:8px solid var(--red)}
+.q::before{content:"";position:absolute;inset:5px;border:1.5px solid var(--ink);pointer-events:none}
+.q blockquote{font:500 21px/1.45 var(--s)}
+.q blockquote::before{content:"“";display:block;font:600 70px/.6 var(--d);color:var(--red);margin-bottom:8px}
+.q figcaption{margin-top:16px;font:400 13px/1.4 var(--m);letter-spacing:.06em;color:#5a4232}
+.q figcaption b{display:block;color:var(--ink);font-weight:500}
+.q figcaption a{color:var(--red)}
+.prods{margin-top:clamp(40px,6vw,70px)}
+.prods h3{font:600 clamp(32px,3.6vw,48px)/1 var(--d);margin-bottom:24px}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:clamp(18px,2.6vw,30px)}
+.pcard .ph{aspect-ratio:1;background:#1a1311 center/cover;border:1px solid #3a2c28}
+.pcard h4{font:600 26px/1.1 var(--d);margin-top:14px}
+.pcard .pr{font:500 14px/1 var(--m);color:var(--gold);margin-top:6px}
+.pcard p{color:#CDB89A;font-size:17px;margin-top:8px}
+.pcard .tk{margin-top:14px;height:46px;padding:0 22px;font-size:15px}
+.pcard .so{display:inline-block;margin-top:14px;font:400 12px/1 var(--m);letter-spacing:.12em;text-transform:uppercase;color:var(--ash);border:1px solid #3a2c28;padding:9px 12px}
+.cust .cg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(30px,5vw,80px);align-items:center}
+.cust .cg.solo{grid-template-columns:minmax(0,1fr);max-width:820px}
+.cust .cg.rev .cimg{order:2}
+.cust .cimg img{display:block;width:100%;border:1px solid #3a2c28;box-shadow:0 24px 60px rgba(0,0,0,.5)}
+.cust .h{margin-bottom:20px}
+.cust .ctext p{color:#E9D2AE}.cust .ctext p+p{margin-top:12px}
+.cust .tix{margin-top:24px}
+.foot .fnote{margin-bottom:8px;color:var(--paper)}
+.foot .fnote a{color:var(--gold)}
+@media(max-width:900px){.cust .cg{grid-template-columns:minmax(0,1fr)}.cust .cg.rev .cimg{order:0}}
+@media(max-width:600px){.mgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.mcard h3{font-size:23px}.mcard .mbio{font-size:16px}.xs{padding-block:72px}.gal{columns:2 140px;column-gap:10px}.gal button{margin-bottom:10px}.vl{grid-template-columns:repeat(2,minmax(0,1fr))}.vt b{font-size:16px}.rgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.rel b{font-size:21px}}
 </style></head><body><svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="st4" viewBox="-10 -10 20 20"><path d="M0,-10 L1.6,-1.6 L10,0 L1.6,1.6 L0,10 L-1.6,1.6 L-10,0 L-1.6,-1.6Z"/></symbol>
 <symbol id="st8" viewBox="-10 -10 20 20"><path d="M0,-10 L1.4,-3.4 L7,-7 L3.4,-1.4 L10,0 L3.4,1.4 L7,7 L1.4,3.4 L0,10 L-1.4,3.4 L-7,7 L-3.4,1.4 L-10,0 L-3.4,-1.4 L-7,-7 L-1.4,-3.4Z"/></symbol>
 <symbol id="dm" viewBox="-10 -10 20 20"><path d="M0,-10 L6,0 L0,10 L-6,0Z" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M0,-5 L1,-1 L5,0 L1,1 L0,5 L-1,1 L-5,0 L-1,-1Z"/></symbol>
-</defs></svg><main>
+</defs></svg>{{announce}}<main>
 <section class="scene band" id="scene">
   <div class="photo" aria-hidden="true" style="{{hero.photo_style}}"><div class="blinds"></div></div>
   <header class="top band" id="top"><div class="in"><nav class="nav" aria-label="{{t.sections}}">{{nav}}</nav><span class="mono lang"><a href="/"{{lang.en}} hreflang="en">EN</a> / <a href="/ru"{{lang.ru}} hreflang="ru">RU</a></span><button class="burger" type="button" aria-label="{{t.menu}}" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M3 8h18M3 16h18"/></svg></button></div></header>
-  <div class="in intro" id="about">
-    <div class="ew"><div class="ecl"><div class="glow"></div><div class="rays"></div><div class="rays r2"></div><div class="moon"></div><img class="logo" src="/media/logo.webp" alt="Error Noir"></div></div>
+  <div class="in intro" id="about"{{hero.now}}>
+    <div class="ew"><div class="ecl"><div class="glow"></div><div class="rays"></div><div class="rays r2"></div><div class="moon"></div><img class="logo" src="{{brand.logo}}" alt="Error Noir"></div></div>
     <div class="who">
       <p class="mono">{{hero.tag}}</p>
       <h1>{{hero.title}} <em>{{hero.accent}}</em></h1>
@@ -428,6 +496,7 @@ body{font-size:21px;line-height:1.6}
   </div>
 </div></section>
 
+{{releases}}
 <section class="news band" id="news"{{vis.news}}><div class="in">
   <h2 class="h">{{news_head.title}} <em>{{news_head.accent}}</em></h2>
   <div class="grid{{news.solo}}">
@@ -438,13 +507,15 @@ body{font-size:21px;line-height:1.6}
 
 <section class="clip band" id="video"{{vis.video}}><div class="in">
   <div class="head"><h2 class="h">{{video.title}} <em>{{video.accent}}</em></h2>{{video.text}}</div>
-  {{video.screen}}
+  <div id="vmain">{{video.screen}}</div>{{video.list}}
 </div></section>
 
 <section class="band-s" id="band"{{vis.band}}><div class="bg" role="img" aria-label="{{t.band_alt}}" style="{{band.bg}}"></div><div class="band"><div class="in">
   <div><p class="mono">{{band.tag}}</p><h2 class="h" style="margin:12px 0 14px">{{band.title}} <em>{{band.accent}}</em></h2>{{band.text}}</div>
 </div></div></section>
 
+{{members}}
+{{gallery}}
 <section class="live band" id="live"{{vis.live}} style="{{live.bg}}"><div class="in">
   <div><h2 class="h">{{live.title}} <em>{{live.accent}}</em></h2>{{live.text}}<div class="tix">{{live.btns}}</div></div>
   <div class="gig"><svg class="cs" style="left:-17px;top:-17px"><use href="#st8"/></svg><svg class="cs" style="right:-17px;top:-17px"><use href="#st8"/></svg><svg class="cs" style="left:-17px;bottom:-17px"><use href="#st8"/></svg><svg class="cs" style="right:-17px;bottom:-17px"><use href="#st8"/></svg>
@@ -453,12 +524,15 @@ body{font-size:21px;line-height:1.6}
   </div>
 </div></section>
 
+{{press}}
 <section class="merch band" id="merch" data-deck{{vis.merch}}><div class="in">
   <div class="top2"><div><p class="mono" style="color:var(--gold)">{{merch.tag}}</p><h2 class="h">{{merch.title}} <em>{{merch.accent}}</em></h2>{{merch.text}}{{merch.cta}}</div>
-  <div class="dnav"><button type="button" data-dir="-1" aria-label="{{t.prev}}"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" data-dir="1" aria-label="{{t.next}}"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div></div>
-  <div class="deck">{{cards}}</div>
+  {{merch.dnav}}</div>
+  {{merch.deck}}
+  {{products}}
 </div></section>
 
+{{custom}}
 <section class="booking band" id="contact"{{vis.booking}}><div class="in">
   <div><p class="mono">{{booking.tag}}</p><h2 class="h" style="margin-top:12px">{{booking.title}} <em>{{booking.accent}}</em></h2><p class="lead">{{booking.text}}</p>{{booking.direct}}</div>
   <form class="bform" id="bform" novalidate data-done="{{attr.form_done}}" data-err-fill="{{attr.err_fill}}" data-err-send="{{attr.err_send}}">
@@ -471,10 +545,10 @@ body{font-size:21px;line-height:1.6}
   </form>
 </div></section>
 </main>
-<footer class="foot band"><a href="#scene"><img src="/media/logo-sm.webp" alt="Error Noir"></a><nav>{{footer.nav}}</nav>{{footer.links}}<p class="city">{{contacts.city}}</p><p>© {{year}} {{footer.copy}}</p></footer>
+<footer class="foot band"><a href="#scene"><img src="{{brand.logo_footer}}" alt="Error Noir"></a><nav>{{footer.nav}}</nav>{{footer.links}}<p class="city">{{contacts.city}}</p>{{footer.note}}<p>© {{year}} {{footer.copy}}</p></footer>
 <dialog class="lb" id="lb"><img id="lbi" alt=""><button type="button" aria-label="{{t.close}}" onclick="this.closest('dialog').close()">×</button></dialog><script>{
 const intro=document.querySelector('.intro');
-if(intro){const sx=()=>intro.style.setProperty('--shiftX',(intro.clientWidth/4)+'px');sx();new ResizeObserver(sx).observe(intro);const still=matchMedia('(prefers-reduced-motion: reduce)').matches;setTimeout(()=>intro.classList.add('shift'),still?0:3300);}
+if(intro){const sx=()=>intro.style.setProperty('--shiftX',(intro.clientWidth/4)+'px');sx();new ResizeObserver(sx).observe(intro);const still=matchMedia('(prefers-reduced-motion: reduce)').matches;setTimeout(()=>intro.classList.add('shift'),still||intro.dataset.now?0:3300);}
 const lb=document.getElementById('lb');
 document.addEventListener('click',e=>{const c=e.target.closest&&e.target.closest('[data-card]');if(c&&lb&&lb.showModal){document.getElementById('lbi').src=c.dataset.card;lb.showModal();}});
 lb&&lb.addEventListener('click',e=>{if(e.target===lb)lb.close();});
@@ -501,7 +575,13 @@ aud.addEventListener('loadedmetadata',()=>{if(tm)tm.textContent=dur();});
 aud.addEventListener('timeupdate',()=>{if(tm)tm.textContent=fmt(aud.currentTime)+' / '+dur();});
 }
 // клип: YouTube открывается по нажатию прямо на странице
-document.querySelectorAll('.screen[data-yt]').forEach(s=>s.addEventListener('click',()=>{if(s.querySelector('iframe'))return;const f=document.createElement('iframe');f.src='https://www.youtube-nocookie.com/embed/'+s.dataset.yt+'?autoplay=1&rel=0';f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';f.allowFullscreen=true;f.title=s.getAttribute('aria-label')||'Video';s.innerHTML='';s.appendChild(f);}));
+const embed=s=>{if(s.querySelector('iframe,video'))return;let el;const d=s.dataset;
+if(d.file){el=document.createElement('video');el.src=d.file;el.controls=true;el.autoplay=true;el.playsInline=true;}
+else{el=document.createElement('iframe');el.src=d.yt?'https://www.youtube-nocookie.com/embed/'+d.yt+'?autoplay=1&rel=0':'https://player.vimeo.com/video/'+d.vimeo+'?autoplay=1';el.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';el.allowFullscreen=true;el.title=s.getAttribute('aria-label')||'Video';}
+s.innerHTML='';s.appendChild(el);};
+document.addEventListener('click',e=>{const s=e.target.closest&&e.target.closest('.screen[data-yt],.screen[data-vimeo],.screen[data-file]');if(s)embed(s);
+const t=e.target.closest&&e.target.closest('.vt');if(t){const tp=document.getElementById('vt-'+t.dataset.vi),m=document.getElementById('vmain');if(tp&&m){m.innerHTML=tp.innerHTML;document.querySelectorAll('.vt').forEach(x=>x.classList.toggle('on',x===t));m.scrollIntoView({behavior:'smooth',block:'center'});const sc=m.querySelector('.screen');if(sc&&sc.dataset)embed(sc);}}
+const mb=e.target.closest&&e.target.closest('.mbio-more');if(mb){const c=mb.closest('.mcard');const o=c.classList.toggle('open');mb.textContent=o?mb.dataset.less:mb.dataset.more;}});
 // ролики со съёмок: загруженное видео играет прямо в карточке
 document.querySelectorAll('.reel[data-src]').forEach(r=>r.addEventListener('click',()=>{let v=r.querySelector('video');if(!v){v=document.createElement('video');v.src=r.dataset.src;v.playsInline=true;v.controls=true;r.appendChild(v);r.classList.add('on');}v.paused?v.play():v.pause();}));
 // заявка на букинг

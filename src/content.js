@@ -4,7 +4,11 @@ const HB = 'https://errornoir.hearnow.com/witch';
 
 export const DEFAULT_CONTENT = {
   // Какие блоки показывать на сайте ('1' — показывать)
-  visible: { stream: '1', music: '1', news: '1', reels: '1', video: '1', band: '1', live: '1', merch: '1', booking: '1' },
+  visible: { announce: '', stream: '1', music: '1', releases: '1', news: '1', reels: '1', video: '1', band: '1', members: '1', gallery: '1', live: '1', press: '1', merch: '1', products: '1', custom: '1', booking: '1' },
+
+  // Оформление: логотипы и иконка сайта (пусто — стандартные), полоса-объявление над первым экраном
+  brand: { logo: '', logo_footer: '', favicon: '', hero_anim: '1' },
+  announce: { text: 'New single Witch is out', text_ru: 'Вышел новый сингл Witch', link_label: 'Listen', link_label_ru: 'Слушать', url: HB },
 
   // Порядок и подписи пунктов меню. Заполняется само (normMenu в worker.js), здесь пусто.
   menu: [],
@@ -71,7 +75,29 @@ export const DEFAULT_CONTENT = {
     text: 'Witch. A story of accepting otherness and the freedom to be yourself.', text_ru: 'Witch. История о принятии непохожести и свободе быть собой.',
     youtube: '', poster: '',
     soon: 'The video is coming soon', soon_ru: 'Клип скоро появится',
+    more: 'More videos', more_ru: 'Ещё видео',
   },
+  // Клипы и видео: первый — большой экран, остальные — превью под ним
+  videos: [],
+
+  // Релизы: дискография (обложка, название, год, ссылка)
+  releases_head: { title: 'Our', title_ru: 'Наши', accent: 'records', accent_ru: 'релизы', listen: 'Listen', listen_ru: 'Слушать' },
+  releases: [],
+
+  // Участники группы
+  members_head: { title: 'The', title_ru: 'Состав', accent: 'line-up', accent_ru: 'группы', more: 'Read more', more_ru: 'Читать ещё' },
+  members: [],
+
+  // Фотогалерея
+  gallery_head: { title: 'Photo', title_ru: 'Фото', accent: 'gallery', accent_ru: 'галерея' },
+  gallery: [],
+
+  // Отзывы и пресса
+  press_head: { tag: 'Press', tag_ru: 'Пресса', title: 'They', title_ru: 'О нас', accent: 'say', accent_ru: 'говорят' },
+  press: [],
+
+  // Свои блоки: любой дополнительный раздел (текст, фото, кнопка) перед формой букинга
+  custom: [],
 
   band: {
     tag: 'The band', tag_ru: 'Группа',
@@ -88,7 +114,7 @@ export const DEFAULT_CONTENT = {
     text: 'Rock, blues rock and funk rock with a gothic noir soul. Clubs, festivals and promoters — let’s talk.',
     text_ru: 'Рок, блюз-рок и фанк-рок с душой готик-нуара. Клубы, фестивали, промоутеры — давайте обсудим.',
     btn_book: 'Book the band', btn_book_ru: 'Пригласить группу',
-    presskit_label: 'Press kit', presskit_label_ru: 'Пресс-кит', presskit_url: '',
+    presskit_label: 'Press kit', presskit_label_ru: 'Пресс-кит', presskit_url: '', presskit_file: '',
     card_tag: 'Error Noir · live',
     card_title: 'Next dates', card_title_ru: 'Ближайшие концерты',
     tickets: 'Tickets', tickets_ru: 'Билеты',
@@ -109,7 +135,10 @@ export const DEFAULT_CONTENT = {
     text_ru: 'Наши собственные метафорические карты — на каждой строчка из нашего мира. Такой колоды нет ни у одной группы.',
     soon: 'Coming soon', soon_ru: 'Скоро в продаже',
     buy_label: 'Buy the deck', buy_label_ru: 'Купить колоду', buy_url: '',
+    products_title: 'Merch', products_title_ru: 'Мерч', buy: 'Buy', buy_ru: 'Купить', sold_out: 'Sold out', sold_out_ru: 'Нет в наличии',
   },
+  // Товары мерча (футболки, винил…), показываются под колодой
+  products: [],
   cards: [
     ['wolf', 'You will never leave his side'], ['crown', 'Until the sun sleeps'], ['sadness', 'The world is yours'],
     ['goodnight', 'Good night and forget my name'], ['impossible', 'Impossible things'], ['ouroboros', 'Everything will end someday'],
@@ -140,7 +169,7 @@ export const DEFAULT_CONTENT = {
   },
   contacts_extra: [],
 
-  footer: { copy: 'Error Noir', logo: '' },
+  footer: { copy: 'Error Noir', note: '', link_label: '', url: '' },
 
   seo: {
     title: 'Error Noir — gothic noir rock band', title_ru: 'Error Noir — готик-нуар рок-группа',
