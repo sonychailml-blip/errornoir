@@ -1,0 +1,520 @@
+// Сайт группы Error Noir: страница собирается из содержимого в KV, админка на /admin.
+// Английская версия — «/», русская — «/ru». Поля содержимого: key (EN) и key_ru (RU).
+import TEMPLATE from './template.html';
+import ADMIN from './admin.html';
+import LOGIN from './login.html';
+import { DEFAULT_CONTENT } from './content.js';
+
+const KEY = 'content';
+const ORDERS = 'orders';
+
+// Служебные подписи интерфейса (всё видимое на сайте — в содержимом и правится в админке).
+const UI = {
+  en: {
+    lang: 'en', menu: 'Menu', sections: 'Sections', prev: 'Previous', next: 'Next', close: 'Close',
+    band_alt: 'Error Noir — the band', cover_alt: 'cover', video_alt: 'Play the video', card_alt: 'Error Noir card',
+    months: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+  },
+  ru: {
+    lang: 'ru', menu: 'Меню', sections: 'Разделы', prev: 'Назад', next: 'Вперёд', close: 'Закрыть',
+    band_alt: 'Группа Error Noir', cover_alt: 'обложка', video_alt: 'Смотреть клип', card_alt: 'Карта Error Noir',
+    months: ['янв', 'фев', 'мар', 'апр', 'мая', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'],
+  },
+};
+
+// Берёт русский вариант поля (key_ru), если он заполнен; иначе английский.
+function localize(val, lang) {
+  if (Array.isArray(val)) return val.map((x) => localize(x, lang));
+  if (val && typeof val === 'object') {
+    const out = {};
+    for (const k of Object.keys(val)) {
+      if (k.endsWith('_ru')) continue;
+      const ru = val[k + '_ru'];
+      out[k] = lang === 'ru' && typeof ru === 'string' && ru.trim() ? ru : localize(val[k], lang);
+    }
+    return out;
+  }
+  return val;
+}
+
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+    const path = url.pathname;
+
+    if (url.hostname.startsWith('www.')) {
+      url.hostname = url.hostname.slice(4);
+      return Response.redirect(url.toString(), 301);
+    }
+
+    if (path === '/' || path === '/index.html') return renderSite(env, null, 'en', url.origin);
+    if (path === '/ru' || path === '/ru/') return renderSite(env, null, 'ru', url.origin);
+    if (path === '/robots.txt') return new Response('User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/\n\nSitemap: ' + url.origin + '/sitemap.xml\n', { headers: { 'content-type': 'text/plain; charset=utf-8' } });
+    if (path === '/sitemap.xml') return sitemap(url.origin);
+    if (path === '/api/booking' && request.method === 'POST') return saveBooking(request, env);
+    if (path.startsWith('/img/')) return serveFile('img:', path.slice(5), request, env);
+    if (path.startsWith('/f/')) return serveFile('file:', path.slice(3), request, env);
+
+    if (path === '/api/login' && request.method === 'POST') return login(request, env);
+    if (path === '/api/logout') return new Response(null, { status: 302, headers: { location: '/admin', 'set-cookie': 'ena=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Strict' } });
+
+    if (path === '/admin' || path === '/admin/' || path.startsWith('/api/admin/')) {
+      const denied = await checkAuth(request, env);
+      if (denied) {
+        if (path.startsWith('/api/')) return json({ error: 'Нужно войти заново' }, 401);
+        return new Response(LOGIN, { status: denied.status === 503 ? 503 : 200, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex' } });
+      }
+      if (path.startsWith('/api/admin/')) return adminApi(request, env, path.slice('/api/admin/'.length), url.origin);
+      return new Response(ADMIN, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex' } });
+    }
+
+    return env.ASSETS.fetch(request);
+  },
+};
+
+/* ---------------- content ---------------- */
+
+async function getContent(env) {
+  const saved = await env.DB.get(KEY, 'json');
+  return normMenu(mergeDefaults(DEFAULT_CONTENT, saved || {}));
+}
+
+// Блоки главной, которые могут быть в меню (первый экран — нет: на него ведёт логотип), и их якоря.
+const BLOCKS = {
+  music: { anchor: 'music', en: 'Music', ru: 'Музыка' },
+  news: { anchor: 'news', en: 'News', ru: 'Новости' },
+  video: { anchor: 'video', en: 'Video', ru: 'Клип' },
+  band: { anchor: 'band', en: 'Band', ru: 'Группа' },
+  live: { anchor: 'live', en: 'Live', ru: 'Концерты' },
+  merch: { anchor: 'merch', en: 'Merch', ru: 'Мерч' },
+  booking: { anchor: 'contact', en: 'Contact', ru: 'Контакты' },
+};
+const DEFAULT_MENU = { music: 'menu', news: 'menu', video: '', band: 'menu', live: 'menu', merch: 'menu', booking: 'menu' };
+
+// Приводит меню в порядок: каждый блок по одному разу, неизвестные выбрасывает, недостающие добавляет.
+function normMenu(c) {
+  const list = Array.isArray(c.menu) && c.menu.length ? c.menu : Object.keys(BLOCKS).map((id) => ({ id, mode: DEFAULT_MENU[id], label: BLOCKS[id].en, label_ru: BLOCKS[id].ru }));
+  const seen = new Set();
+  const out = [];
+  for (const x of list) {
+    if (!x || !BLOCKS[x.id] || seen.has(x.id)) continue;
+    seen.add(x.id);
+    out.push({
+      id: x.id,
+      mode: ['menu', 'more', ''].includes(x.mode) ? x.mode : 'menu',
+      label: typeof x.label === 'string' ? x.label : BLOCKS[x.id].en,
+      label_ru: typeof x.label_ru === 'string' ? x.label_ru : BLOCKS[x.id].ru,
+    });
+  }
+  for (const id of Object.keys(BLOCKS)) if (!seen.has(id)) out.push({ id, mode: '', label: BLOCKS[id].en, label_ru: BLOCKS[id].ru });
+  c.menu = out;
+  return c;
+}
+
+function mergeDefaults(def, val) {
+  if (Array.isArray(def)) return Array.isArray(val) ? val : def;
+  if (def && typeof def === 'object') {
+    const out = {};
+    for (const k of Object.keys(def)) out[k] = mergeDefaults(def[k], val ? val[k] : undefined);
+    // переводы (_ru) и поля элементов списков, которых нет в образце, тоже сохраняем
+    if (val && typeof val === 'object') for (const k of Object.keys(val)) if (!(k in out) && typeof val[k] === 'string') out[k] = val[k];
+    return out;
+  }
+  return typeof val === 'string' ? val : def;
+}
+
+/* ---------------- auth ---------------- */
+
+async function token(env) {
+  const enc = new TextEncoder();
+  const key = await crypto.subtle.importKey('raw', enc.encode(env.ADMIN_PASSWORD), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  const sig = await crypto.subtle.sign('HMAC', key, enc.encode('errornoir-admin:' + (env.ADMIN_LOGIN || 'errornoir')));
+  return [...new Uint8Array(sig)].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+async function checkAuth(request, env) {
+  if (!env.ADMIN_PASSWORD) return { status: 503 };
+  const m = (request.headers.get('cookie') || '').match(/(?:^|;\s*)ena=([a-f0-9]{64})/);
+  if (m && safeEqual(m[1], await token(env))) return null;
+  return { status: 401 };
+}
+
+async function login(request, env) {
+  if (!env.ADMIN_PASSWORD) return json({ error: 'Пароль админки ещё не задан в настройках Cloudflare' }, 503);
+  let d;
+  try { d = await request.json(); } catch (e) { return json({ error: 'Неверные данные' }, 400); }
+  const ok = safeEqual(String(d.login || '').trim().toLowerCase(), (env.ADMIN_LOGIN || 'errornoir').toLowerCase()) && safeEqual(String(d.password || ''), env.ADMIN_PASSWORD);
+  if (!ok) {
+    await new Promise((r) => setTimeout(r, 700));
+    return json({ error: 'Неверный логин или пароль' }, 401);
+  }
+  return new Response(JSON.stringify({ ok: true }), {
+    headers: { 'content-type': 'application/json; charset=utf-8', 'set-cookie': 'ena=' + (await token(env)) + '; Path=/; Max-Age=2592000; HttpOnly; Secure; SameSite=Strict' },
+  });
+}
+
+function safeEqual(a, b) {
+  if (a.length !== b.length) return false;
+  let r = 0;
+  for (let i = 0; i < a.length; i++) r |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return r === 0;
+}
+
+/* ---------------- admin api ---------------- */
+
+const IMAGE_TYPES = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/svg+xml': 'svg' };
+const MEDIA_TYPES = { 'audio/mpeg': 'mp3', 'audio/mp4': 'm4a', 'audio/x-m4a': 'm4a', 'audio/aac': 'aac', 'audio/ogg': 'ogg', 'audio/wav': 'wav', 'audio/x-wav': 'wav', 'video/mp4': 'mp4', 'video/webm': 'webm', 'video/quicktime': 'mov' };
+const MAX_MEDIA = 24 * 1024 * 1024; // в KV одно значение — до 25 МБ
+
+async function adminApi(request, env, route, origin) {
+  const m = request.method;
+  if (route === 'content' && m === 'GET') return json(await getContent(env));
+  if (route === 'content' && m === 'PUT') {
+    const text = await request.text();
+    if (text.length > 600000) return json({ error: 'Слишком много текста' }, 413);
+    let data;
+    try { data = JSON.parse(text); } catch (e) { return json({ error: 'Неверные данные' }, 400); }
+    await env.DB.put(KEY, JSON.stringify(normMenu(mergeDefaults(DEFAULT_CONTENT, data))));
+    return json({ ok: true });
+  }
+  if (route === 'preview' && m === 'POST') {
+    let data;
+    try { data = JSON.parse(await request.text()); } catch (e) { return json({ error: 'Неверные данные' }, 400); }
+    const lang = new URL(request.url).searchParams.get('lang') === 'ru' ? 'ru' : 'en';
+    const res = await renderSite(env, normMenu(mergeDefaults(DEFAULT_CONTENT, data)), lang, origin, true);
+    return new Response(res.body, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } });
+  }
+  if (route === 'image' && m === 'POST') {
+    const type = request.headers.get('content-type') || '';
+    if (!IMAGE_TYPES[type]) return json({ error: 'Нужна картинка JPG, PNG, WebP или SVG' }, 415);
+    const buf = await request.arrayBuffer();
+    if (buf.byteLength > 5 * 1024 * 1024) return json({ error: 'Фото больше 5 МБ' }, 413);
+    const id = newId() + '.' + IMAGE_TYPES[type];
+    await env.DB.put('img:' + id, buf, { metadata: { type } });
+    return json({ url: '/img/' + id });
+  }
+  if (route === 'file' && m === 'POST') {
+    const type = (request.headers.get('content-type') || '').split(';')[0];
+    if (!MEDIA_TYPES[type]) return json({ error: 'Нужен файл MP3, M4A, OGG, WAV, MP4, WebM или MOV' }, 415);
+    const len = +request.headers.get('content-length') || 0;
+    if (len > MAX_MEDIA) return json({ error: 'Файл больше 24 МБ — сожмите его или загрузите на YouTube и вставьте ссылку' }, 413);
+    const buf = await request.arrayBuffer();
+    if (buf.byteLength > MAX_MEDIA) return json({ error: 'Файл больше 24 МБ — сожмите его или загрузите на YouTube и вставьте ссылку' }, 413);
+    const id = newId() + '.' + MEDIA_TYPES[type];
+    await env.DB.put('file:' + id, buf, { metadata: { type } });
+    return json({ url: '/f/' + id });
+  }
+  if (route === 'orders' && m === 'GET') return json((await env.DB.get(ORDERS, 'json')) || []);
+  if (route === 'orders' && m === 'PUT') {
+    let list;
+    try { list = JSON.parse(await request.text()); } catch (e) { return json({ error: 'Неверные данные' }, 400); }
+    if (!Array.isArray(list)) return json({ error: 'Неверные данные' }, 400);
+    await env.DB.put(ORDERS, JSON.stringify(list.slice(0, 500)));
+    return json({ ok: true });
+  }
+  return json({ error: 'Нет такого действия' }, 404);
+}
+
+function newId() { return crypto.randomUUID().replace(/-/g, '').slice(0, 16); }
+
+// Отдаёт загруженные фото (/img/…) и аудио/видео (/f/…); для видео и звука поддерживает запросы по частям (нужно Safari).
+async function serveFile(prefix, id, request, env) {
+  if (!/^[a-f0-9]{16}\.(jpg|png|webp|svg|mp3|m4a|aac|ogg|wav|mp4|webm|mov)$/.test(id)) return new Response('Not found', { status: 404 });
+  const { value, metadata } = await env.DB.getWithMetadata(prefix + id, 'arrayBuffer');
+  if (!value) return new Response('Not found', { status: 404 });
+  const headers = { 'content-type': (metadata && metadata.type) || 'application/octet-stream', 'cache-control': 'public, max-age=31536000, immutable', 'x-content-type-options': 'nosniff', 'accept-ranges': 'bytes' };
+  if (id.endsWith('.svg')) headers['content-security-policy'] = "default-src 'none'; style-src 'unsafe-inline'; sandbox";
+  const size = value.byteLength;
+  const range = /^bytes=(\d*)-(\d*)$/.exec(request.headers.get('range') || '');
+  if (range && (range[1] || range[2])) {
+    let start = range[1] ? +range[1] : size - +range[2];
+    let end = range[1] && range[2] ? Math.min(+range[2], size - 1) : size - 1;
+    if (start < 0) start = 0;
+    if (start >= size || start > end) return new Response(null, { status: 416, headers: { 'content-range': 'bytes */' + size } });
+    headers['content-range'] = 'bytes ' + start + '-' + end + '/' + size;
+    return new Response(value.slice(start, end + 1), { status: 206, headers });
+  }
+  return new Response(value, { headers });
+}
+
+async function saveBooking(request, env) {
+  let d;
+  try { d = await request.json(); } catch (e) { return json({ error: 'bad' }, 400); }
+  if (d.website) return json({ ok: true });
+  const name = String(d.name || '').trim().slice(0, 120);
+  const contact = String(d.contact || '').trim().slice(0, 160);
+  const message = String(d.message || '').trim().slice(0, 2000);
+  if (!name || !contact) return json({ error: 'Fill in name and contact' }, 400);
+  const list = (await env.DB.get(ORDERS, 'json')) || [];
+  list.unshift({ id: crypto.randomUUID(), at: new Date().toISOString(), name, contact, message, lang: d.lang === 'ru' ? 'ru' : 'en', done: false });
+  await env.DB.put(ORDERS, JSON.stringify(list.slice(0, 500)));
+  return json({ ok: true });
+}
+
+function json(obj, status = 200) {
+  return new Response(JSON.stringify(obj), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
+}
+
+/* ---------------- page rendering ---------------- */
+
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+function safeUrl(u) {
+  u = String(u || '').trim();
+  if (/^https?:\/\//i.test(u) || (u.startsWith('/') && !u.startsWith('//')) || u.startsWith('#')) return u;
+  if (/^[\w.-]+\.[a-z]{2,}(\/.*)?$/i.test(u)) return 'https://' + u;
+  return '';
+}
+function ext(u) { return /^https?:/i.test(u) ? ' target="_blank" rel="noopener"' : ''; }
+// Простое оформление текста из админки: **жирный**, *курсив*, <b>, <i>, <br>, перенос строки.
+const BOLD = /\*\*(.+?)\*\*/g;
+const ITAL = /(^|[^*\w])\*(?!\s)([^*\n]+?)\*(?!\w)/g;
+function rt(text) {
+  return esc(text)
+    .replace(/&lt;(\/?)(b|i|strong|em|u)&gt;/gi, '<$1$2>')
+    .replace(/&lt;br\s*\/?&gt;/gi, '<br>')
+    .replace(BOLD, '<b>$1</b>')
+    .replace(ITAL, '$1<i>$2</i>')
+    .replace(/\r?\n/g, '<br>');
+}
+// Тот же текст без оформления — для атрибутов, заголовка вкладки и описания для поисковиков.
+function plain(text) {
+  return String(text == null ? '' : text)
+    .replace(/<br\s*\/?>/gi, ' ').replace(/<\/?(b|i|strong|em|u)>/gi, '')
+    .replace(BOLD, '$1').replace(ITAL, '$1$2')
+    .replace(/\s*\n\s*/g, ' ').trim();
+}
+function paras(text) {
+  return String(text || '').split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean).map((p) => '<p>' + rt(p) + '</p>').join('');
+}
+const cssUrl = (u) => (safeUrl(u) ? 'url(&quot;' + esc(safeUrl(u)).replace(/[()\\]/g, '') + '&quot;)' : 'none');
+
+function todayTbilisi() {
+  return new Date(Date.now() + 4 * 3600 * 1000).toISOString().slice(0, 10);
+}
+function ytId(u) {
+  const m = String(u || '').match(/(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/))([\w-]{11})/);
+  return m ? m[1] : (/^[\w-]{11}$/.test(String(u || '').trim()) ? String(u).trim() : '');
+}
+
+function sitemap(origin) {
+  const alt = '<xhtml:link rel="alternate" hreflang="en" href="' + origin + '/"/><xhtml:link rel="alternate" hreflang="ru" href="' + origin + '/ru"/>';
+  const xml = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">' +
+    '<url><loc>' + origin + '/</loc>' + alt + '<changefreq>weekly</changefreq></url>' +
+    '<url><loc>' + origin + '/ru</loc>' + alt + '<changefreq>weekly</changefreq></url></urlset>\n';
+  return new Response(xml, { headers: { 'content-type': 'application/xml; charset=utf-8' } });
+}
+
+const ICONS = {
+  Instagram: '<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".8" fill="currentColor"/>',
+  Telegram: '<path d="M21.5 4 2.8 11.2c-.9.4-.9 1.6.1 1.9l4.6 1.4 1.8 5.6c.2.7 1.1.9 1.6.3l2.6-2.7 4.8 3.5c.6.4 1.4.1 1.6-.6L22.8 5.3c.2-.9-.6-1.6-1.3-1.3zM9 14.2l9-6.6"/>',
+  YouTube: '<rect x="2" y="5" width="20" height="14" rx="4"/><path d="M10 9v6l5-3z" fill="currentColor"/>',
+  Facebook: '<path d="M14 21v-8h3l.5-3.5H14V7.6c0-1 .3-1.7 1.8-1.7H18V2.8c-.4-.1-1.6-.2-2.9-.2-2.8 0-4.6 1.7-4.6 4.8v2.1H7.5V13h3v8"/>',
+  WhatsApp: '<path d="M3.5 20.5 5 16a8.5 8.5 0 1 1 3.2 3.1z"/><path d="M9 8.5c0 3.5 2.8 6.5 6.5 6.5l1-1.6-2-1-1 1c-1.2-.5-2.3-1.6-2.8-2.8l1-1-1-2z"/>',
+  TikTok: '<path d="M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5"/><path d="M14 3c.5 2.6 2.4 4.4 5 4.6"/>',
+  Email: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 6 8.5 7 8.5-7"/>',
+  Phone: '<path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z"/>',
+  Link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+};
+function tgLink(v) {
+  const u = String(v || '').trim().replace(/^@/, '').replace(/^https?:\/\/t\.me\//, '');
+  return u ? 'https://t.me/' + encodeURIComponent(u) : '';
+}
+function waLink(v) {
+  const d = String(v || '').replace(/[^\d]/g, '');
+  return d ? 'https://wa.me/' + d : '';
+}
+const icon = (n) => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICONS[n] || ICONS.Link) + '</svg>';
+const PLAY = '<svg viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z"/></svg>';
+
+async function renderSite(env, override, lang, origin, preview) {
+  const t = UI[lang];
+  const raw = override || (await getContent(env));
+  const c = localize(raw, lang);
+  const on = (k) => String(c.visible[k] || '') === '1';
+  const v = {};
+
+  // простые текстовые поля разделов → {{раздел.поле}}
+  for (const sec of ['hero', 'stream', 'single', 'news_head', 'video', 'band', 'live', 'merch', 'booking', 'contacts', 'footer']) {
+    for (const [k, val] of Object.entries(c[sec])) if (typeof val === 'string') v[sec + '.' + k] = rt(val);
+  }
+  for (const [k, val] of Object.entries(t)) if (typeof val === 'string') v['t.' + k] = esc(val);
+  v['t.origin'] = esc(origin);
+  v['t.url'] = esc(origin + (lang === 'ru' ? '/ru' : '/'));
+  v['lang.en'] = lang === 'en' ? ' class="on" aria-current="true"' : '';
+  v['lang.ru'] = lang === 'ru' ? ' class="on" aria-current="true"' : '';
+  v['year'] = String(new Date().getUTCFullYear());
+  v['seo.title'] = esc(plain(c.seo.title));
+  v['seo.desc'] = esc(plain(c.seo.desc));
+  const ogImg = safeUrl(c.seo.image) || safeUrl(c.hero.photo_wide) || '/media/stage-wide.webp';
+  v['seo.image'] = esc(ogImg.startsWith('/') ? origin + ogImg : ogImg);
+  for (const k of ['form_done', 'err_fill', 'err_send', 'f_name_ph', 'f_contact_ph', 'f_msg_ph']) v['attr.' + k] = esc(plain(c.booking[k]));
+
+  // какие блоки видны
+  const single = c.single;
+  const audio = safeUrl(single.audio);
+  const gigsAll = c.gigs.filter((g) => /^\d{4}-\d{2}-\d{2}$/.test(g.date) && plain(g.city || g.venue));
+  const today = todayTbilisi();
+  const gigs = gigsAll.filter((g) => g.date >= today).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+  const news = c.news.filter((n) => plain(n.title));
+  const reels = on('reels') ? c.reels.filter((r) => safeUrl(r.video) || safeUrl(r.poster)) : [];
+  const cards = c.cards.filter((x) => safeUrl(x.img));
+  const show = {
+    music: on('music'), news: on('news') && (news.length > 0 || reels.length > 0), video: on('video'),
+    band: on('band'), live: on('live'), merch: on('merch') && cards.length > 0, booking: on('booking'),
+  };
+  for (const k of Object.keys(show)) v['vis.' + k] = show[k] ? '' : ' hidden';
+
+  // меню: шапка (часть пунктов может быть под «Ещё») и подвал
+  const label = (id) => plain((c.menu.find((x) => x.id === id) || {}).label) || BLOCKS[id][lang];
+  const navItems = (mode) => c.menu.filter((x) => x.mode === mode && show[x.id] && plain(x.label));
+  const navLink = (x) => '<a href="#' + BLOCKS[x.id].anchor + '">' + esc(plain(x.label)) + '</a>';
+  const main = navItems('menu'), extraNav = navItems('more');
+  v['nav'] = main.map(navLink).join('') + (extraNav.length
+    ? '<div class="nav-more"><button type="button" aria-expanded="false">' + esc(plain(c.ui.menu_more) || 'More') +
+      '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="list">' + extraNav.map(navLink).join('') + '</div></div>'
+    : '');
+  v['footer.nav'] = main.concat(extraNav).map(navLink).join('');
+
+  // первый экран
+  v['hero.photo_style'] = '--pw:' + cssUrl(c.hero.photo_wide) + ';--pt:' + cssUrl(c.hero.photo_tall || c.hero.photo_wide);
+  const listen = safeUrl(single.listen_url);
+  let hb = '';
+  if (listen && plain(c.hero.btn_listen)) hb += '<a class="tk r" href="' + esc(listen) + '"' + ext(listen) + '>' + PLAY + esc(plain(c.hero.btn_listen)) + '</a>';
+  if (show.video && plain(c.hero.btn_video)) hb += '<a class="tk" href="#video">' + esc(plain(c.hero.btn_video)) + '</a>';
+  if (show.booking && plain(c.hero.btn_book)) hb += '<a class="tk k" href="#contact">' + esc(plain(c.hero.btn_book)) + '</a>';
+  v['hero.btns'] = hb;
+  const playBtn = (cls, off, onl, inner) => '<button class="' + cls + '" type="button" data-play aria-pressed="false" data-off="' + esc(plain(off)) + '" data-on="' + esc(plain(onl)) + '">' + inner + '</button>';
+  const pi = '<span><svg viewBox="0 0 24 24" class="pi"><path d="M7 4.5v15l13-7.5z"/></svg></span>';
+  v['hero.play'] = audio && show.music && plain(c.hero.hear)
+    ? playBtn('hplay', c.hero.hear, c.hero.hear_on || c.hero.hear, pi + '<b class="lbl" style="font-weight:400">' + esc(plain(c.hero.hear)) + '</b><span class="eq" aria-hidden="true" style="border:0;width:auto;height:18px"><i></i><i></i><i></i><i></i></span>')
+    : '';
+
+  // полоса стриминга
+  const plats = c.platforms.filter((p) => plain(p.name) && safeUrl(p.url));
+  const all = safeUrl(c.stream.all_url);
+  v['stream'] = on('stream') && (plats.length || all)
+    ? '<div class="stream band"><div class="in"><b><svg><use href="#st4"/></svg>' + rt(c.stream.text) + '</b><div class="plats">' +
+      plats.map((p) => '<a href="' + esc(safeUrl(p.url)) + '"' + ext(safeUrl(p.url)) + '>' + esc(plain(p.name)) + '</a>').join('') +
+      (all && plain(c.stream.all_label) ? '<a class="all" href="' + esc(all) + '"' + ext(all) + '>' + esc(plain(c.stream.all_label)) + '</a>' : '') + '</div></div></div>'
+    : '';
+
+  // сингл: пластинка, обложка, фрагмент
+  const labels = { sun: '/media/label-sun.webp', moon: '/media/label-moon.webp' };
+  v['single.label'] = esc(single.label === 'custom' ? safeUrl(single.label_img) || labels.sun : labels[single.label] || labels.sun);
+  v['single.cover'] = esc(safeUrl(single.cover) || '/media/witch-cover.webp');
+  v['single.cover_alt'] = esc(plain(single.title) + ' — ' + t.cover_alt);
+  v['single.recbtn'] = audio
+    ? playBtn('recbtn', single.play, single.playing || single.play, pi + '<em style="font-style:normal"><b class="lbl">' + esc(plain(single.play)) + '</b><small class="tm"></small></em>') +
+      '<audio id="aud" src="' + esc(audio) + '" preload="metadata"></audio>'
+    : '';
+  v['single.text'] = paras(single.text);
+  const facts = [1, 2, 3].filter((i) => plain(single['f' + i])).map((i) => '<div><span>' + rt(single['f' + i + '_label']) + '</span>' + rt(single['f' + i]) + '</div>');
+  v['single.facts'] = facts.length ? '<div class="facts">' + facts.join('') + '</div>' : '';
+  let sb = '';
+  if (listen && plain(single.btn_listen)) sb += '<a class="tk r" href="' + esc(listen) + '"' + ext(listen) + '>' + PLAY + esc(plain(single.btn_listen)) + '</a>';
+  if (show.video && plain(single.btn_video)) sb += '<a class="tk" href="#video">' + esc(plain(single.btn_video)) + '</a>';
+  v['single.btns'] = sb;
+
+  // новости и ролики со съёмок
+  v['news'] = news.map((n) => {
+    const link = safeUrl(n.url);
+    return '<li><time>' + esc(plain(n.date)) + '</time><div><b>' + rt(n.title) + '</b>' + (plain(n.text) ? '<p>' + rt(n.text) + '</p>' : '') +
+      (plain(n.tag) ? '<span class="tag">' + esc(plain(n.tag)) + '</span>' : '') +
+      (link ? ' <a class="more" href="' + esc(link) + '"' + ext(link) + '>' + esc(plain(n.link) || '→') + '</a>' : '') + '</div></li>';
+  }).join('');
+  if (reels.length) {
+    v['reels'] = '<div class="reels">' + (plain(c.news_head.reels_title) ? '<p class="mono">' + rt(c.news_head.reels_title) + '</p>' : '') + '<div class="rl">' + reels.map((r) => {
+      const vid = safeUrl(r.video), bg = ' style="--bg:' + cssUrl(r.poster) + '"';
+      const cap = plain(r.caption) ? '<small>' + rt(r.caption) + '</small>' : '';
+      if (vid && vid.startsWith('/f/')) return '<div class="reel has" role="button" tabindex="0" data-src="' + esc(vid) + '"' + bg + '><span>' + PLAY + '</span>' + cap + '</div>';
+      if (vid) return '<a class="reel has" href="' + esc(vid) + '" target="_blank" rel="noopener"' + bg + '><span>' + PLAY + '</span>' + cap + '</a>';
+      return '<div class="reel"' + bg + '><small>' + (cap ? plain(r.caption) : esc(plain(c.news_head.reels_soon))) + '</small></div>';
+    }).join('') + '</div></div>';
+  } else v['reels'] = '';
+  v['news.solo'] = reels.length && news.length ? '' : ' solo';
+
+  // клип
+  const yt = ytId(c.video.youtube);
+  const poster = safeUrl(c.video.poster) || (yt ? 'https://i.ytimg.com/vi/' + yt + '/maxresdefault.jpg' : '');
+  v['video.text'] = plain(c.video.text) ? '<p>' + rt(c.video.text) + '</p>' : '';
+  v['video.screen'] = yt
+    ? '<button type="button" class="screen has" data-yt="' + esc(yt) + '" style="--poster:' + cssUrl(poster) + '" aria-label="' + esc(t.video_alt) + '"><span class="yt">' + PLAY + '</span></button>'
+    : '<div class="screen"><span class="leader"><b id="cnt">3</b></span>' + (plain(c.video.soon) ? '<small>' + esc(plain(c.video.soon)) + '</small>' : '') + '</div>';
+
+  // о группе
+  v['band.bg'] = '--bp:' + cssUrl(c.band.photo);
+  v['band.text'] = paras(c.band.text);
+
+  // концерты
+  v['live.text'] = plain(c.live.text) ? '<p>' + rt(c.live.text) + '</p>' : '';
+  v['live.bg'] = '--lp:' + cssUrl(c.live.photo);
+  let lb = '';
+  if (show.booking && plain(c.live.btn_book)) lb += '<a class="tk r" href="#contact">' + esc(plain(c.live.btn_book)) + '</a>';
+  if (safeUrl(c.live.presskit_url) && plain(c.live.presskit_label)) lb += '<a class="tk" href="' + esc(safeUrl(c.live.presskit_url)) + '"' + ext(safeUrl(c.live.presskit_url)) + '>' + esc(plain(c.live.presskit_label)) + '</a>';
+  v['live.btns'] = lb;
+  const day = (iso) => { const [, mo, da] = iso.split('-').map(Number); return da + ' ' + t.months[mo - 1]; };
+  v['gigs'] = gigs.length
+    ? gigs.slice(0, 12).map((g) => {
+      const tk = safeUrl(g.tickets_url);
+      const where = [g.city, g.venue].map(plain).filter(Boolean);
+      const sub = [where.length > 1 ? where.slice(1).join(', ') : '', g.time, g.note].map(plain).filter(Boolean).join(' · ');
+      return '<li><time>' + esc(day(g.date)) + '</time><span class="gw">' + esc(where[0] || '') + (sub ? '<i>' + esc(sub) + '</i>' : '') + '</span>' +
+        (tk ? '<a class="gtk" href="' + esc(tk) + '"' + ext(tk) + '>' + esc(plain(g.tickets_label) || plain(c.live.tickets)) + '</a>' : '') + '</li>';
+    }).join('')
+    : [[c.live.empty_title, c.live.empty_text], [c.live.ask_title, c.live.ask_text]].filter((x) => plain(x[0]))
+      .map((x) => '<li><time>' + esc(plain(c.live.tba)) + '</time>' + rt(x[0]) + (plain(x[1]) ? '<i>' + rt(x[1]) + '</i>' : '') + '</li>').join('');
+
+  // мерч: колода карт
+  v['merch.text'] = plain(c.merch.text) ? '<p>' + rt(c.merch.text) + '</p>' : '';
+  const buy = safeUrl(c.merch.buy_url);
+  v['merch.cta'] = buy
+    ? '<div class="tix buy"><a class="tk r" href="' + esc(buy) + '"' + ext(buy) + '>' + esc(plain(c.merch.buy_label) || 'Buy') + '</a></div>'
+    : (plain(c.merch.soon) ? '<span class="soon">' + esc(plain(c.merch.soon)) + '</span>' : '');
+  const rots = [-2, 1.5, -1, 2, -1.5, 1];
+  v['cards'] = cards.map((x, i) => {
+    const src = esc(safeUrl(x.img));
+    return '<button type="button" data-card="' + src + '" style="--r:' + rots[i % 6] + 'deg"><img src="' + src + '" alt="' + esc(t.card_alt + (plain(x.name) ? ': ' + plain(x.name) : '')) + '"' + (i > 5 ? ' loading="lazy"' : '') + '>' +
+      (plain(x.name) ? '<small>' + rt(x.name) + '</small>' : '') + '</button>';
+  }).join('');
+
+  // контакты: прямые (у формы) и соцсети (у формы и в подвале)
+  const k = c.contacts;
+  const direct = [];
+  const social = [];
+  const L = (n, href, text, blank) => '<a href="' + esc(href) + '"' + (blank ? ' target="_blank" rel="noopener"' : '') + '>' + icon(n) + '<span>' + esc(text) + '</span></a>';
+  const telHref = (x) => { const d = String(x || '').replace(/[^\d+]/g, ''); return d.length > 5 ? 'tel:' + d : ''; };
+  if (plain(k.email)) direct.push(L('Email', 'mailto:' + plain(k.email), plain(k.email)));
+  if (tgLink(k.telegram)) direct.push(L('Telegram', tgLink(k.telegram), 'Telegram', true));
+  if (waLink(k.whatsapp)) direct.push(L('WhatsApp', waLink(k.whatsapp), 'WhatsApp', true));
+  if (telHref(k.phone)) direct.push(L('Phone', telHref(k.phone), plain(k.phone)));
+  for (const x of c.contacts_extra || []) {
+    const val = plain(x.value);
+    if (!val) continue;
+    const lab = plain(x.label);
+    if (x.type === 'whatsapp') direct.push(L('WhatsApp', waLink(val), lab || 'WhatsApp', true));
+    else if (x.type === 'phone' && telHref(val)) direct.push(L('Phone', telHref(val), lab ? lab + ' ' + val : val));
+    else if (x.type === 'telegram') direct.push(L('Telegram', tgLink(val), lab || '@' + val.replace(/^@|^https?:\/\/t\.me\//g, ''), true));
+    else if (x.type === 'email') direct.push(L('Email', 'mailto:' + val, lab ? lab + ': ' + val : val));
+    else if (safeUrl(val)) direct.push(L('Link', safeUrl(val), lab || val.replace(/^https?:\/\//, '').replace(/\/$/, ''), true));
+  }
+  for (const [n, key] of [['Instagram', 'instagram'], ['YouTube', 'youtube'], ['TikTok', 'tiktok'], ['Facebook', 'facebook']]) if (safeUrl(k[key])) social.push(L(n, safeUrl(k[key]), n, true));
+  v['booking.direct'] = direct.length || social.length ? '<div class="direct">' + (plain(c.booking.write_us) ? '<p>' + rt(c.booking.write_us) + '</p>' : '') + '<div class="links">' + direct.concat(social).join('') + '</div></div>' : '';
+  v['footer.links'] = social.length ? '<div class="links">' + social.join('') + '</div>' : '';
+
+  // разметка для поисковиков
+  const sameAs = ['instagram', 'youtube', 'tiktok', 'facebook'].map((x) => safeUrl(k[x])).filter(Boolean);
+  const group = { '@type': 'MusicGroup', '@id': origin + '/#band', name: 'Error Noir', url: origin + (lang === 'ru' ? '/ru' : '/'), logo: origin + '/media/logo.webp', image: v['seo.image'].replace(/&amp;/g, '&'), description: plain(c.seo.desc), genre: ['Rock', 'Blues rock', 'Funk rock'], sameAs };
+  const events = (show.live ? gigs : []).slice(0, 10).map((g) => {
+    const ev = { '@type': 'MusicEvent', name: 'Error Noir' + (plain(g.city) ? ' — ' + plain(g.city) : ''), startDate: g.date + (/^\d{2}:\d{2}$/.test(g.time) ? 'T' + g.time + ':00+04:00' : ''), eventStatus: 'https://schema.org/EventScheduled', eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode', performer: { '@id': origin + '/#band' }, location: { '@type': 'Place', name: plain(g.venue || g.city), address: plain(g.city) } };
+    if (safeUrl(g.tickets_url)) ev.offers = { '@type': 'Offer', url: safeUrl(g.tickets_url), availability: 'https://schema.org/InStock' };
+    return ev;
+  });
+  v['jsonld'] = JSON.stringify({ '@context': 'https://schema.org', '@graph': [group, ...events] }).replace(/</g, '\\u003c');
+
+  const html = TEMPLATE
+    .replace(/\{\{\{([\w.]+)\}\}\}/g, (_, x) => (v[x] != null ? v[x] : ''))
+    .replace(/\{\{([\w.]+)\}\}/g, (_, x) => (v[x] != null ? v[x] : ''));
+  return new Response(html, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': preview ? 'no-store' : 'no-cache' } });
+}

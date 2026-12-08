@@ -1,0 +1,15 @@
+{
+  "name": "errornoir",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS"
+  },
+  "kv_namespaces": [
+    { "binding": "DB", "id": "KV_ID_PLACEHOLDER" }
+  ],
+  "vars": {
+    "ADMIN_LOGIN": "errornoir"
+  }
+}

@@ -1,0 +1,155 @@
+// Содержимое сайта Error Noir по умолчанию. Всё правится в админке (/admin) и хранится в KV под ключом "content".
+// Основной язык — английский: поле `key`. Русский перевод — поле `key_ru`; если оно пустое, на /ru показывается английский текст.
+const HB = 'https://errornoir.hearnow.com/witch';
+
+export const DEFAULT_CONTENT = {
+  // Какие блоки показывать на сайте ('1' — показывать)
+  visible: { stream: '1', music: '1', news: '1', reels: '1', video: '1', band: '1', live: '1', merch: '1', booking: '1' },
+
+  // Порядок и подписи пунктов меню. Заполняется само (normMenu в worker.js), здесь пусто.
+  menu: [],
+
+  hero: {
+    tag: 'Gothic noir · rock band', tag_ru: 'Готик-нуар · рок-группа',
+    title: 'Aesthetic melancholy', title_ru: 'Эстетика меланхолии',
+    accent: 'and fierce passion', accent_ru: 'и неистовая страсть',
+    btn_listen: 'Listen now', btn_listen_ru: 'Слушать',
+    btn_video: 'Watch video', btn_video_ru: 'Смотреть клип',
+    btn_book: 'Book the band', btn_book_ru: 'Пригласить группу',
+    hear: 'Hear Witch', hear_ru: 'Послушать Witch',
+    hear_on: 'Witch is playing', hear_on_ru: 'Играет Witch',
+    photo_wide: '/media/stage-wide.webp', photo_tall: '/media/stage-tall.webp',
+  },
+
+  stream: {
+    text: 'Witch is out on all platforms', text_ru: 'Witch уже на всех площадках',
+    all_label: 'All platforms ↗', all_label_ru: 'Все площадки ↗',
+    all_url: HB,
+  },
+  platforms: [
+    { name: 'Spotify', url: HB },
+    { name: 'Apple Music', url: HB },
+    { name: 'YouTube Music', url: HB },
+    { name: 'Yandex Music', url: HB },
+  ],
+
+  single: {
+    tag: 'New single', tag_ru: 'Новый сингл',
+    title: 'Witch',
+    text: 'A story of accepting otherness and the freedom to be yourself.', text_ru: 'История о принятии непохожести и свободе быть собой.',
+    cover: '/media/witch-cover.webp', label: 'sun', label_img: '', audio: '/media/witch-preview.mp3',
+    play: 'Play a fragment', play_ru: 'Включить фрагмент',
+    playing: 'Now playing', playing_ru: 'Играет',
+    f1_label: 'Released', f1_label_ru: 'Релиз', f1: '30.10.2026',
+    f2_label: 'Video', f2_label_ru: 'Клип', f2: '31.10.2026',
+    f3_label: 'Format', f3_label_ru: 'Формат', f3: 'Single', f3_ru: 'Сингл',
+    btn_listen: 'Listen on all platforms', btn_listen_ru: 'Слушать на всех площадках',
+    listen_url: HB,
+    btn_video: 'Watch the video', btn_video_ru: 'Смотреть клип',
+  },
+
+  news_head: {
+    title: 'News &', title_ru: 'Новости и',
+    accent: 'backstage', accent_ru: 'бэкстейдж',
+    reels_title: 'From the set · Witch', reels_title_ru: 'Со съёмок · Witch',
+    reels_soon: 'Video coming soon', reels_soon_ru: 'Видео скоро',
+  },
+  news: [
+    { date: 'Soon', date_ru: 'Скоро', title: 'Behind the scenes of Witch', title_ru: 'Как снимали Witch', text: 'How we shot the video — short films from the set.', text_ru: 'Как мы снимали клип — короткие ролики со съёмок.', tag: 'coming soon', tag_ru: 'скоро', url: '', link: '', link_ru: '' },
+    { date: '31.10.2026', title: 'Official video for Witch', title_ru: 'Клип на песню Witch', text: 'A story of accepting otherness and the freedom to be yourself.', text_ru: 'История о принятии непохожести и свободе быть собой.', tag: '', url: '', link: '', link_ru: '' },
+    { date: '30.10.2026', title: 'Witch is out', title_ru: 'Вышел сингл Witch', text: 'The new single on all streaming platforms.', text_ru: 'Новый сингл на всех стриминговых площадках.', tag: '', url: HB, link: 'Listen', link_ru: 'Слушать' },
+  ],
+  reels: [
+    { caption: '', video: '', poster: '/media/band-van.webp' },
+    { caption: '', video: '', poster: '/media/band-door.webp' },
+    { caption: '', video: '', poster: '/media/band-street.webp' },
+  ],
+
+  video: {
+    title: 'Official', title_ru: 'Официальный',
+    accent: 'video', accent_ru: 'клип',
+    text: 'Witch. A story of accepting otherness and the freedom to be yourself.', text_ru: 'Witch. История о принятии непохожести и свободе быть собой.',
+    youtube: '', poster: '',
+    soon: 'The video is coming soon', soon_ru: 'Клип скоро появится',
+  },
+
+  band: {
+    tag: 'The band', tag_ru: 'Группа',
+    title: 'Who', title_ru: 'Кто',
+    accent: 'we are', accent_ru: 'мы',
+    text: 'Error Noir is a gothic noir rock band. Blues rock, funk and heavy rock under one dark sky — songs about otherness, longing and the courage to be yourself.',
+    text_ru: 'Error Noir — рок-группа в духе готик-нуара. Блюз-рок, фанк и тяжёлый рок под одним тёмным небом — песни о непохожести, тоске и смелости быть собой.',
+    photo: '/media/band-door.webp',
+  },
+
+  live: {
+    title: 'On', title_ru: 'На',
+    accent: 'stage', accent_ru: 'сцене',
+    text: 'Rock, blues rock and funk rock with a gothic noir soul. Clubs, festivals and promoters — let’s talk.',
+    text_ru: 'Рок, блюз-рок и фанк-рок с душой готик-нуара. Клубы, фестивали, промоутеры — давайте обсудим.',
+    btn_book: 'Book the band', btn_book_ru: 'Пригласить группу',
+    presskit_label: 'Press kit', presskit_label_ru: 'Пресс-кит', presskit_url: '',
+    card_tag: 'Error Noir · live',
+    card_title: 'Next dates', card_title_ru: 'Ближайшие концерты',
+    tickets: 'Tickets', tickets_ru: 'Билеты',
+    empty_title: 'New shows', empty_title_ru: 'Новые концерты',
+    empty_text: 'Tbilisi · Batumi', empty_text_ru: 'Тбилиси · Батуми',
+    ask_title: 'Your city?', ask_title_ru: 'Ваш город?',
+    ask_text: 'write us', ask_text_ru: 'напишите нам',
+    tba: 'TBA', tba_ru: 'скоро',
+    photo: '/media/band-street.webp',
+  },
+  gigs: [],
+
+  merch: {
+    tag: 'Merch', tag_ru: 'Мерч',
+    title: 'The Error Noir', title_ru: 'Колода',
+    accent: 'deck', accent_ru: 'Error Noir',
+    text: 'Our own metaphoric cards — a line from our world on every card. A deck no other band has.',
+    text_ru: 'Наши собственные метафорические карты — на каждой строчка из нашего мира. Такой колоды нет ни у одной группы.',
+    soon: 'Coming soon', soon_ru: 'Скоро в продаже',
+    buy_label: 'Buy the deck', buy_label_ru: 'Купить колоду', buy_url: '',
+  },
+  cards: [
+    ['wolf', 'You will never leave his side'], ['crown', 'Until the sun sleeps'], ['sadness', 'The world is yours'],
+    ['goodnight', 'Good night and forget my name'], ['impossible', 'Impossible things'], ['ouroboros', 'Everything will end someday'],
+    ['chains', 'Nothing to lose'], ['eye', 'Always in your mind'], ['joy', 'Another’s joy'], ['river', 'One reflection'],
+    ['door', 'Open door'], ['numbers', 'Numbers'], ['drummer', 'The drummer'], ['portrait', 'The portrait'], ['wolf2', 'The wolf'],
+  ].map(([id, name]) => ({ img: '/media/cards/' + id + '.webp', name })),
+
+  booking: {
+    tag: 'Booking', tag_ru: 'Букинг',
+    title: 'Book', title_ru: 'Пригласить',
+    accent: 'Error Noir', accent_ru: 'Error Noir',
+    text: 'Concerts, festivals, private events and collaborations. Leave a contact — we will get back to you.',
+    text_ru: 'Концерты, фестивали, частные события и коллаборации. Оставьте контакт — мы ответим.',
+    f_name: 'Your name', f_name_ru: 'Ваше имя', f_name_ph: 'Name', f_name_ph_ru: 'Имя',
+    f_contact: 'Email, Telegram or phone', f_contact_ru: 'Почта, Telegram или телефон', f_contact_ph: 'How to reach you', f_contact_ph_ru: 'Как с вами связаться',
+    f_msg: 'What is it about?', f_msg_ru: 'О чём речь?', f_msg_ph: 'Date, city, venue…', f_msg_ph_ru: 'Дата, город, площадка…',
+    f_send: 'Send', f_send_ru: 'Отправить',
+    form_done: 'Thank you! We will get back to you soon.', form_done_ru: 'Спасибо! Скоро ответим.',
+    err_fill: 'Please fill in your name and contact.', err_fill_ru: 'Заполните имя и контакт.',
+    err_send: 'Could not send. Please write to us directly.', err_send_ru: 'Не получилось отправить. Напишите нам напрямую.',
+    write_us: 'Or write directly:', write_us_ru: 'Или напишите напрямую:',
+  },
+
+  contacts: {
+    email: '', phone: '',
+    instagram: '', youtube: '', facebook: '', tiktok: '', telegram: '', whatsapp: '',
+    city: 'Tbilisi · Batumi, Georgia', city_ru: 'Тбилиси · Батуми, Грузия',
+  },
+  contacts_extra: [],
+
+  footer: { copy: 'Error Noir', logo: '' },
+
+  seo: {
+    title: 'Error Noir — gothic noir rock band', title_ru: 'Error Noir — готик-нуар рок-группа',
+    desc: 'Error Noir — a gothic noir rock band from Georgia. Rock, blues rock and funk rock. New single Witch, video, concerts and booking.',
+    desc_ru: 'Error Noir — рок-группа в духе готик-нуара из Грузии. Рок, блюз-рок и фанк-рок. Новый сингл Witch, клип, концерты и букинг.',
+    image: '',
+  },
+
+  ui: {
+    menu_more: 'More', menu_more_ru: 'Ещё',
+  },
+};
