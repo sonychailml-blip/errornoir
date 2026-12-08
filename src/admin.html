@@ -159,7 +159,7 @@ body.saving .pv-open{bottom:calc(80px + env(safe-area-inset-bottom))}
 
 <script>
 (function(){
-var T='text', TA='textarea', D='date', TM='time', U='url', IMG='image', SEL='select', AUD='audio', VID='video', PDF='pdf';
+var T='text', TA='textarea', D='date', TM='time', U='url', IMG='image', SEL='select', AUD='audio', VID='video', PDF='pdf', ORIG='orig';
 var FMT_HINT='Оформление: выделите слово и нажмите Ж (жирный) или К (курсив). Enter — новая строка, пустая строка — новый абзац.';
 var LABELS=[['sun','Солнце с обложки'],['moon','Луна с обложки'],['custom','Своя картинка (ниже)']];
 var SECTIONS=[
@@ -258,9 +258,13 @@ var SECTIONS=[
   item:function(x){var o=CONTACT_TYPES.filter(function(t){return t[0]===x.type;})[0];return (o?o[1]:'Контакт')+(x.value?' · '+x.value:'');},
   listFields:function(){return [['type','Тип',SEL,null,{options:CONTACT_TYPES}],['value','Номер, ник или адрес',T,'WhatsApp и телефон — с кодом страны: +995…'],['label','Подпись',T,'Необязательно. Например: менеджер']];},
   blank:{type:'email',value:'',label:''}},
- {id:'presskit',title:'Пресс-кит',obj:'presskit',hint:'Страница для организаторов и прессы: адрес /press-kit (русская — /ru/press-kit). На неё ведёт кнопка «Пресс-кит» в блоке концертов. Дискография берётся из вкладки «Релизы», цитаты — из «Отзывы и пресса», фото — с первого экрана, «О группе» и «Галереи», ссылки и связь — из «Контактов». Пустой раздел на странице не показывается.',
+ {id:'presskit',title:'Пресс-кит',obj:'presskit',hint:'Страница для организаторов и прессы: адрес /press-kit (русская — /ru/press-kit). На неё ведёт кнопка «Пресс-кит» в блоке концертов. Дискография берётся из вкладки «Релизы», цитаты — из «Отзывы и пресса», фото — из списка «Фото для пресс-кита» ниже (пока он пуст — с первого экрана, «О группе» и «Галереи»), ссылки и связь — из «Контактов». Пустой раздел на странице не показывается.',
   fields:[['tag','Подпись над названием группы'],['h_about','Заголовок: о группе'],['about','О группе',TA,'Пустая строка — новый абзац; первый абзац крупнее'],['h_sound','Заголовок: звучание'],['sound','Звучание (жанры)'],
-   ['h_live','Заголовок: концерты'],['live','Где выступали',TA,'Каждый концерт или фестиваль — с новой строки'],['posters','Сколько афиш показать',T,'Первые афиши из вкладки «Концерты». 0 — не показывать',{shared:1}],['posters_link','Ссылка на афиши на сайте',T,'Строка под списком концертов, ведёт к архиву афиш на главной. Пусто — не показывать'],['h_disco','Заголовок: дискография'],['h_press','Заголовок: пресса'],['h_photos','Заголовок: фото'],['photos_note','Подпись под фото'],['h_links','Заголовок: ссылки'],['h_contact','Заголовок: связь'],['back','Ссылка назад на сайт']]},
+   ['h_live','Заголовок: концерты'],['live','Где выступали',TA,'Каждый концерт или фестиваль — с новой строки'],['posters','Сколько афиш показать',T,'Первые афиши из вкладки «Концерты». 0 — не показывать',{shared:1}],['posters_link','Ссылка на афиши на сайте',T,'Строка под списком концертов, ведёт к архиву афиш на главной. Пусто — не показывать'],['h_disco','Заголовок: дискография'],['h_press','Заголовок: пресса'],['h_photos','Заголовок: фото'],['photos_note','Подпись под фото'],['credit_label','Перед автором фото',T,'Например: Фото:'],['download','Кнопка «Скачать оригинал»'],['h_links','Заголовок: ссылки'],['h_contact','Заголовок: связь'],['back','Ссылка назад на сайт']],
+  list:'presskit_photos',listTitle:'Фото для пресс-кита',multi:1,
+  item:function(x,i){return 'Фото '+(i+1)+(x.caption?' · '+x.caption:'')+(x.orig?' · есть оригинал':'');},
+  listFields:function(){return [['img','Фото',IMG,'Показывается в пресс-ките'],['caption','Подпись',T,'Необязательно. Например: Live at Mechanica, 2026'],['credit','Автор фото',T,'Имя фотографа — организаторы указывают его на афишах'],['orig','Оригинал для скачивания',ORIG,'JPG, PNG, TIFF или ZIP до 24 МБ — без сжатия, для афиш и прессы. Если нет — кнопки «Скачать» не будет']];},
+  blank:{img:'',caption:'',credit:'',orig:''}},
  {id:'seo',title:'SEO и подвал',obj:'seo',hint:'Как сайт выглядит в Google и в превью ссылки в мессенджерах, и подпись внизу страницы.',
   fields:[['title','Заголовок вкладки и поиска',T,'До 60 знаков'],['desc','Описание для поиска',TA,'Около 150 знаков. Оформление здесь не работает'],['image','Картинка для превью ссылки',IMG,'1200×630. Если нет — фото первого экрана']],
   parts:[{obj:'footer',title:'Подвал',fields:[['note','Строка в подвале',T,'Например: Pre-order the deck now'],['link_label','Ссылка в строке: текст'],['url','Ссылка в строке',U],['copy','Текст после © и года']]}]},
@@ -291,19 +295,19 @@ function tabs(){
   });
 }
 
-function isShared(base,type,opt){return type===U||type===D||type===TM||type===IMG||type===SEL||type===AUD||type===VID||type===PDF||opt.shared||SHARED[base];}
+function isShared(base,type,opt){return type===U||type===D||type===TM||type===IMG||type===SEL||type===AUD||type===VID||type===PDF||type===ORIG||opt.shared||SHARED[base];}
 function field(obj,f){
   var base=f[0],label=f[1],type=f[2]||T,help=f[3],opt=f[4]||{};
   var shared=isShared(base,type,opt);
   var key=(lang==='ru'&&!shared)?base+'_ru':base;
   var wrap=el('label',{class:'f'});
-  if(type===TA||type===IMG||type===AUD||type===VID||type===PDF)wrap.classList.add('wide');
+  if(type===TA||type===IMG||type===AUD||type===VID||type===PDF||type===ORIG)wrap.classList.add('wide');
   var row=el('div',{class:'f-row'});
   var lab=el('span',{text:label+(lang==='ru'&&!shared?' · RU':'')});
   if(lang==='ru'&&shared)lab.appendChild(el('i',{class:'shared',text:'общее для EN и RU'}));
   row.appendChild(lab);wrap.appendChild(row);
   if(type===IMG){wrap.appendChild(imageField(obj,key,opt.tall));}
-  else if(type===AUD||type===VID||type===PDF){wrap.appendChild(mediaField(obj,key,type,opt));}
+  else if(type===AUD||type===VID||type===PDF||type===ORIG){wrap.appendChild(mediaField(obj,key,type,opt));}
   else if(type===SEL){
     var sel=el('select');(opt.options||[]).forEach(function(o){var op=el('option',{value:o[0],text:o[1]});if(obj[key]===o[0])op.selected=true;sel.appendChild(op);});
     sel.addEventListener('change',function(){obj[key]=sel.value;setDirty(true);});
@@ -365,16 +369,16 @@ function imageField(obj,key,tall){
   return box;
 }
 
-var EXT_TYPES={pdf:'application/pdf',mp3:'audio/mpeg',m4a:'audio/mp4',aac:'audio/aac',ogg:'audio/ogg',wav:'audio/wav',mp4:'video/mp4',webm:'video/webm',mov:'video/quicktime'};
+var EXT_TYPES={jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',tif:'image/tiff',tiff:'image/tiff',zip:'application/zip',pdf:'application/pdf',mp3:'audio/mpeg',m4a:'audio/mp4',aac:'audio/aac',ogg:'audio/ogg',wav:'audio/wav',mp4:'video/mp4',webm:'video/webm',mov:'video/quicktime'};
 function mediaField(obj,key,type,opt){
-  opt=opt||{};var isAud=type===AUD, isPdf=type===PDF, box=el('div',{class:'media'});
+  opt=opt||{};var isAud=type===AUD, isOrig=type===ORIG, isPdf=type===PDF||isOrig, box=el('div',{class:'media'});
   var curEl=el('div',{class:'cur'}), player=null;
   var row=el('div',{class:'row'});
   var urlInp=null;
   if(type===VID){urlInp=el('input',{type:'url',placeholder:opt.ph||'Ссылка на YouTube Shorts, Instagram или TikTok'});urlInp.value=/^\/f\//.test(obj[key]||'')?'':(obj[key]||'');
     urlInp.addEventListener('input',function(){obj[key]=urlInp.value.trim();paint();setDirty(true);});row.appendChild(urlInp);}
-  var file=el('input',{type:'file',accept:isPdf?'application/pdf,.pdf':isAud?'audio/*,.mp3,.m4a':'video/mp4,video/webm,video/quicktime,.mp4,.mov,.webm'});
-  var label=isPdf?'Загрузить PDF':isAud?'Загрузить звук':'Загрузить видео';
+  var file=el('input',{type:'file',accept:isOrig?'image/jpeg,image/png,image/tiff,.jpg,.jpeg,.png,.tif,.tiff,.zip,application/zip':isPdf?'application/pdf,.pdf':isAud?'audio/*,.mp3,.m4a':'video/mp4,video/webm,video/quicktime,.mp4,.mov,.webm'});
+  var label=isOrig?'Загрузить оригинал':isPdf?'Загрузить PDF':isAud?'Загрузить звук':'Загрузить видео';
   var up=el('label',{class:'btn line small'},[label,file]);
   var rm=el('button',{type:'button',class:'del',text:'Убрать',onclick:function(e){e.preventDefault();obj[key]='';if(urlInp)urlInp.value='';paint();setDirty(true);}});
   row.appendChild(up);row.appendChild(rm);

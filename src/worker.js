@@ -186,7 +186,7 @@ function safeEqual(a, b) {
 /* ---------------- admin api ---------------- */
 
 const IMAGE_TYPES = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/svg+xml': 'svg' };
-const MEDIA_TYPES = { 'application/pdf': 'pdf', 'audio/mpeg': 'mp3', 'audio/mp4': 'm4a', 'audio/x-m4a': 'm4a', 'audio/aac': 'aac', 'audio/ogg': 'ogg', 'audio/wav': 'wav', 'audio/x-wav': 'wav', 'video/mp4': 'mp4', 'video/webm': 'webm', 'video/quicktime': 'mov' };
+const MEDIA_TYPES = { 'application/pdf': 'pdf', 'audio/mpeg': 'mp3', 'audio/mp4': 'm4a', 'audio/x-m4a': 'm4a', 'audio/aac': 'aac', 'audio/ogg': 'ogg', 'audio/wav': 'wav', 'audio/x-wav': 'wav', 'video/mp4': 'mp4', 'video/webm': 'webm', 'video/quicktime': 'mov', 'image/jpeg': 'jpg', 'image/png': 'png', 'image/tiff': 'tif', 'application/zip': 'zip', 'application/x-zip-compressed': 'zip' };
 const MAX_MEDIA = 24 * 1024 * 1024; // в KV одно значение — до 25 МБ
 
 async function adminApi(request, env, route, origin) {
@@ -218,7 +218,7 @@ async function adminApi(request, env, route, origin) {
   }
   if (route === 'file' && m === 'POST') {
     const type = (request.headers.get('content-type') || '').split(';')[0];
-    if (!MEDIA_TYPES[type]) return json({ error: 'Нужен файл MP3, M4A, OGG, WAV, MP4, WebM, MOV или PDF' }, 415);
+    if (!MEDIA_TYPES[type]) return json({ error: 'Нужен файл MP3, M4A, OGG, WAV, MP4, WebM, MOV, PDF, JPG, PNG, TIFF или ZIP' }, 415);
     const len = +request.headers.get('content-length') || 0;
     if (len > MAX_MEDIA) return json({ error: 'Файл больше 24 МБ — сожмите его или загрузите на YouTube и вставьте ссылку' }, 413);
     const buf = await request.arrayBuffer();
@@ -385,8 +385,17 @@ async function renderPressKit(env, lang, origin) {
     const alt = esc([plain(x.title), plain(x.date), plain(x.place)].filter(Boolean).join(' · ') || 'Error Noir');
     return '<a href="' + esc(safeUrl(x.img)) + '" target="_blank" rel="noopener"><img src="' + esc(safeUrl(x.img)) + '" alt="' + alt + '" loading="lazy"><small>' + esc([plain(x.date), plain(x.place)].filter(Boolean).join(' · ')) + '</small></a>';
   }).join('');
-  const photos = [c.hero.photo_wide, c.hero.photo_tall, c.band.photo].concat(c.gallery.map((g) => g.img)).map(safeUrl).filter(Boolean)
-    .filter((x, i, a) => a.indexOf(x) === i).map((x) => '<a href="' + esc(x) + '" target="_blank" rel="noopener" style="background-image:' + cssUrl(x) + '" aria-label="Error Noir"></a>').join('');
+  // фото: свой список пресс-кита; если он пуст — фото с первого экрана, «О группе» и галереи
+  const own = (c.presskit_photos || []).filter((x) => safeUrl(x.img));
+  const photos = own.length
+    ? own.map((x) => {
+      const img = safeUrl(x.img), orig = safeUrl(x.orig);
+      const meta = [plain(x.caption) ? rt(x.caption) : '', plain(x.credit) ? esc(plain(p.credit_label) ? plain(p.credit_label) + ' ' : '') + rt(x.credit) : ''].filter(Boolean).join(' · ');
+      return '<figure><a href="' + esc(img) + '" target="_blank" rel="noopener" style="background-image:' + cssUrl(img) + '" aria-label="' + esc(plain(x.caption) || 'Error Noir') + '"></a>' +
+        (meta || orig ? '<figcaption>' + meta + (orig && plain(p.download) ? '<a class="dl" href="' + esc(orig) + '" download>' + esc(plain(p.download)) + ' ↓</a>' : '') + '</figcaption>' : '') + '</figure>';
+    }).join('')
+    : [c.hero.photo_wide, c.hero.photo_tall, c.band.photo].concat(c.gallery.map((g) => g.img)).map(safeUrl).filter(Boolean)
+      .filter((x, i, a) => a.indexOf(x) === i).map((x) => '<figure><a href="' + esc(x) + '" target="_blank" rel="noopener" style="background-image:' + cssUrl(x) + '" aria-label="Error Noir"></a></figure>').join('');
   const L = (n, href, text) => '<a href="' + esc(href) + '" target="_blank" rel="noopener">' + icon(n) + '<span>' + esc(text) + '</span></a>';
   const links = [['Instagram', 'instagram'], ['YouTube', 'youtube'], ['TikTok', 'tiktok'], ['Bandcamp', 'bandcamp'], ['Telegram', 'telegram_channel'], ['Facebook', 'facebook']]
     .filter((x) => safeUrl(k[x[1]])).map((x) => L(x[0], safeUrl(k[x[1]]), x[1] === 'telegram_channel' ? t.tg_channel : x[0]));

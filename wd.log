@@ -1,0 +1,105 @@
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mProxy environment variables detected. We'll use your proxy for fetch requests.[0m
+
+
+
+ ⛅️ wrangler 4.169.1 (update available 4.171.1)
+───────────────────────────────────────────────
+Using secrets defined in .dev.vars
+Your Worker has access to the following bindings:
+Binding                                                    Resource                  Mode
+env.DB (00000000000000000000000000000000)                  KV Namespace              local
+env.ASSETS                                                 Assets                    local
+env.ADMIN_LOGIN ("errornoir")                              Environment Variable      local
+env.ADMIN_PASSWORD ("(hidden)")                            Environment Variable      local
+
+⎔ Starting local server...
+[wrangler:warn] Unable to fetch the `Request.cf` object! Falling back to a default placeholder...
+Error: Request was cancelled.
+    at new DOMException (node:internal/per_context/domexception:76:18)
+    at makeAppropriateNetworkError (/tmp/claude-0/-home-claude/e30ef98f-6b20-50e5-9bc3-6c41aa39f85b/scratchpad/wr/node_modules/undici/lib/web/fetch/response.js:488:38)
+    at httpNetworkFetch (/tmp/claude-0/-home-claude/e30ef98f-6b20-50e5-9bc3-6c41aa39f85b/scratchpad/wr/node_modules/undici/lib/web/fetch/index.js:1971:14)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async httpNetworkOrCacheFetch (/tmp/claude-0/-home-claude/e30ef98f-6b20-50e5-9bc3-6c41aa39f85b/scratchpad/wr/node_modules/undici/lib/web/fetch/index.js:1600:29)
+    at async httpFetch (/tmp/claude-0/-home-claude/e30ef98f-6b20-50e5-9bc3-6c41aa39f85b/scratchpad/wr/node_modules/undici/lib/web/fetch/index.js:1142:33)
+    at async mainFetch (/tmp/claude-0/-home-claude/e30ef98f-6b20-50e5-9bc3-6c41aa39f85b/scratchpad/wr/node_modules/undici/lib/web/fetch/index.js:596:20)
+[wrangler:warn] Unable to fetch the `Request.cf` object! Falling back to a default placeholder...
+Error: Request was cancelled.
+    at new DOMException (node:internal/per_context/domexception:76:18)
+    at makeAppropriateNetworkError (/tmp/claude-0/-home-claude/e30ef98f-6b20-50e5-9bc3-6c41aa39f85b/scratchpad/wr/node_modules/undici/lib/web/fetch/response.js:488:38)
+    at httpNetworkFetch (/tmp/claude-0/-home-claude/e30ef98f-6b20-50e5-9bc3-6c41aa39f85b/scratchpad/wr/node_modules/undici/lib/web/fetch/index.js:1971:14)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async httpNetworkOrCacheFetch (/tmp/claude-0/-home-claude/e30ef98f-6b20-50e5-9bc3-6c41aa39f85b/scratchpad/wr/node_modules/undici/lib/web/fetch/index.js:1600:29)
+    at async httpFetch (/tmp/claude-0/-home-claude/e30ef98f-6b20-50e5-9bc3-6c41aa39f85b/scratchpad/wr/node_modules/undici/lib/web/fetch/index.js:1142:33)
+    at async mainFetch (/tmp/claude-0/-home-claude/e30ef98f-6b20-50e5-9bc3-6c41aa39f85b/scratchpad/wr/node_modules/undici/lib/web/fetch/index.js:596:20)
+Wrangler detected this dev session is running in an AI agent.
+The Local Explorer API is available at http://127.0.0.1:8799/cdn-cgi/local/explorer/api
+Useful routes:
+  GET http://127.0.0.1:8799/cdn-cgi/local/explorer/api/local/workers - local Workers and bindings
+  POST http://127.0.0.1:8799/cdn-cgi/local/explorer/api/local/scheduled?worker=<name> - invoke a Worker's scheduled handler; cron is required (see the OpenAPI schema for the full request)
+  GET http://127.0.0.1:8799/cdn-cgi/local/explorer/api/storage/kv/namespaces - KV namespaces
+  GET http://127.0.0.1:8799/cdn-cgi/local/explorer/api/d1/database - D1 databases
+  GET http://127.0.0.1:8799/cdn-cgi/local/explorer/api/r2/buckets - R2 buckets
+  GET http://127.0.0.1:8799/cdn-cgi/local/explorer/api/workers/durable_objects/namespaces - Durable Object namespaces
+  GET http://127.0.0.1:8799/cdn-cgi/local/explorer/api/workflows - Workflows
+  POST http://127.0.0.1:8799/cdn-cgi/local/explorer/api/local/observability/query - run a read-only SQL query (SELECT/WITH only) over captured request traces and console logs. Tables: spans, logs (read attributes via json(attributes)). Example:
+    curl -X POST http://127.0.0.1:8799/cdn-cgi/local/explorer/api/local/observability/query -H 'Content-Type: application/json' -d '{"sql":"SELECT service, name, outcome, duration_ms FROM spans WHERE parent_id IS NULL LIMIT 20"}'
+  POST http://127.0.0.1:8799/cdn-cgi/local/explorer/api/local/observability/clear - clear all captured traces and logs
+If the routes above don't cover what you need, fetch the full OpenAPI schema (large - use only as a last resort):
+  GET http://127.0.0.1:8799/cdn-cgi/local/explorer/api - OpenAPI schema
+[wrangler:info] Ready on http://127.0.0.1:8799
+[wrangler:info] GET / 200 OK (35ms)
+[wrangler:info] GET /admin 200 OK (9ms)
+[wrangler:info] GET /media/logo-sm.webp 200 OK (5ms)
+[wrangler:info] POST /api/login 200 OK (12ms)
+[wrangler:info] GET /admin 200 OK (7ms)
+[wrangler:info] GET /api/admin/orders 200 OK (27ms)
+[wrangler:info] GET /api/admin/content 200 OK (28ms)
+[wrangler:info] GET /media/stage-wide.webp 200 OK (5ms)
+[wrangler:info] GET /media/stage-tall.webp 200 OK (9ms)
+[wrangler:info] POST /api/admin/preview 200 OK (25ms)
+[wrangler:info] GET /fonts/ENW.woff2 200 OK (10ms)
+[wrangler:info] GET /media/logo.webp 200 OK (21ms)
+[wrangler:info] GET /media/cards/wolf.webp 200 OK (27ms)
+[wrangler:info] GET /media/cards/crown.webp 200 OK (27ms)
+[wrangler:info] GET /media/label-sun.webp 200 OK (33ms)
+[wrangler:info] GET /media/witch-cover.webp 200 OK (33ms)
+[wrangler:info] GET /media/cards/sadness.webp 200 OK (20ms)
+[wrangler:info] GET /media/cards/goodnight.webp 200 OK (7ms)
+[wrangler:info] GET /media/cards/impossible.webp 200 OK (9ms)
+[wrangler:info] GET /media/witch-preview.mp3 200 OK (15ms)
+[wrangler:info] GET /media/cards/ouroboros.webp 200 OK (15ms)
+[wrangler:info] GET /media/logo-sm.webp 304 Not Modified (16ms)
+[wrangler:info] GET /media/stage-wide.webp 304 Not Modified (3ms)
+[wrangler:info] GET /media/band-door.webp 200 OK (9ms)
+[wrangler:info] GET /media/band-street.webp 200 OK (9ms)
+[wrangler:info] GET /media/band-van.webp 200 OK (9ms)
+[wrangler:info] POST /api/admin/preview 200 OK (16ms)
+[wrangler:info] GET /fonts/ENW.woff2 304 Not Modified (5ms)
+[wrangler:info] GET /media/logo.webp 304 Not Modified (5ms)
+[wrangler:info] GET /media/label-sun.webp 304 Not Modified (4ms)
+[wrangler:info] GET /media/witch-cover.webp 304 Not Modified (5ms)
+[wrangler:info] GET /media/cards/wolf.webp 304 Not Modified (4ms)
+[wrangler:info] GET /media/cards/crown.webp 304 Not Modified (10ms)
+[wrangler:info] GET /media/cards/sadness.webp 304 Not Modified (9ms)
+[wrangler:info] GET /media/cards/goodnight.webp 304 Not Modified (5ms)
+[wrangler:info] GET /media/cards/impossible.webp 304 Not Modified (6ms)
+[wrangler:info] GET /media/cards/ouroboros.webp 304 Not Modified (5ms)
+[wrangler:info] GET /media/band-van.webp 304 Not Modified (9ms)
+[wrangler:info] GET /media/band-door.webp 304 Not Modified (9ms)
+[wrangler:info] GET /media/logo-sm.webp 304 Not Modified (10ms)
+[wrangler:info] GET /media/witch-preview.mp3 304 Not Modified (10ms)
+[wrangler:info] GET /media/stage-wide.webp 304 Not Modified (10ms)
+[wrangler:info] GET /media/band-street.webp 304 Not Modified (6ms)
+[wrangler:info] GET /media/posters/loft4-new-years-night.webp 200 OK (8ms)
+[wrangler:info] GET /media/posters/loft4-halloween-2025.webp 200 OK (148ms)
+[wrangler:info] GET /media/posters/mechanica-rock-concert.webp 200 OK (154ms)
+[wrangler:info] GET /media/posters/loft4-infinity-show.webp 200 OK (153ms)
+[wrangler:info] GET /media/posters/yahe-yerevan.webp 200 OK (159ms)
+[wrangler:info] GET /media/posters/dilirock.webp 200 OK (158ms)
+[wrangler:info] GET /media/posters/rocklesque.webp 200 OK (156ms)
+[wrangler:info] GET /media/posters/uncovered-fest.webp 200 OK (7ms)
+[wrangler:info] GET /media/cards/chains.webp 200 OK (12ms)
+[wrangler:info] GET /media/cards/eye.webp 200 OK (14ms)
+[wrangler:info] GET /media/cards/river.webp 200 OK (20ms)
+[wrangler:info] GET /media/cards/door.webp 200 OK (23ms)
+[wrangler:info] GET /media/cards/joy.webp 200 OK (25ms)

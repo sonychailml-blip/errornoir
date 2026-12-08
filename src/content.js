@@ -234,10 +234,15 @@ export const DEFAULT_CONTENT = {
     posters_link: 'Posters of past shows — on the website →', posters_link_ru: 'Афиши прошедших концертов — на сайте →',
     h_photos: 'Photos', h_photos_ru: 'Фото',
     photos_note: 'Click a photo to open it in full size.', photos_note_ru: 'Нажмите на фото, чтобы открыть его в полном размере.',
+    credit_label: 'Photo:', credit_label_ru: 'Фото:',
+    download: 'Download original', download_ru: 'Скачать оригинал',
     h_links: 'Official links', h_links_ru: 'Официальные ссылки',
     h_contact: 'Contact', h_contact_ru: 'Связь',
     back: '← errornoir site', back_ru: '← на сайт',
   },
+
+  // Фото для пресс-кита (свой список). Пока пуст — в пресс-ките фото с первого экрана, «О группе» и галереи.
+  presskit_photos: [],
 
   booking: {
     tag: 'Contact', tag_ru: 'Связь',
