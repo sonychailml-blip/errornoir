@@ -432,7 +432,13 @@ a.rel:hover .cv{transform:translateY(-4px) rotate(-1deg)}
  .top.open .nav .nsoc{display:flex;flex-wrap:wrap;gap:10px;padding-top:18px}
  .top.open .nav .nsoc a{display:inline-flex;align-items:center;gap:9px;padding:11px 15px;border:1px solid rgba(230,196,149,.35);border-radius:999px;font:400 14px/1 var(--m);color:var(--paper-hi);border-bottom:1px solid rgba(230,196,149,.35)}
  .top.open .nav .nsoc svg{width:18px;height:18px}}
-.screen .leader{z-index:2}
+.screen .leader{z-index:2;transition:opacity .5s,transform .5s}
+.screen .leader::before{animation:none}
+.screen.counting .leader::before{animation:sweep 1s linear infinite}
+.screen.has.done .leader{opacity:0;transform:translate(-50%,-50%) scale(1.2)}
+.screen.has .yt{opacity:0;transform:translate(-50%,-50%) scale(.6);transition:opacity .45s .15s,transform .45s .15s}
+.screen.has.done .yt{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.screen.has.done:hover .yt{transform:translate(-50%,-50%) scale(1.08)}
 .screen.has .leader{background:rgba(10,7,6,.35)}
 .screen .go{z-index:2;display:inline-flex;align-items:center;gap:10px;color:var(--paper-hi);font-size:clamp(13px,1.1vw,16px);left:clamp(14px,2vw,26px);bottom:clamp(12px,1.8vw,24px);letter-spacing:.14em;text-transform:uppercase}
 .screen .go svg{width:12px;height:12px;fill:var(--red-hi)}
@@ -571,10 +577,19 @@ document.querySelectorAll('[data-deck]').forEach(w=>{const d=w.querySelector('.d
 
 const sc=document.getElementById('scene'),still=matchMedia('(prefers-reduced-motion: reduce)').matches;
 if(!still){setInterval(()=>{sc.classList.add('err');setTimeout(()=>sc.classList.remove('err'),420);},9000);
-{let n=3;setInterval(()=>{n=n>1?n-1:3;document.querySelectorAll('.screen .leader b').forEach(x=>x.textContent=n);},1000);}}
+}
 const tp=document.querySelector('.top'),bu=tp.querySelector('.burger');bu.addEventListener('click',()=>{const o=tp.classList.toggle('open');bu.setAttribute('aria-expanded',o);});tp.querySelectorAll('.nav a').forEach(a=>a.addEventListener('click',()=>tp.classList.remove('open')));
 document.querySelectorAll('.nav-more>button').forEach(b=>{b.addEventListener('click',e=>{e.stopPropagation();const o=b.parentNode.classList.toggle('open');b.setAttribute('aria-expanded',o);});});
 document.addEventListener('click',()=>document.querySelectorAll('.nav-more.open').forEach(x=>x.classList.remove('open')));
+// клип: отсчёт 3-2-1 один раз, когда раздел появляется на экране; снова — только после ухода и возвращения
+const vs=document.getElementById('vmain');
+if(vs){let tm=null;const scr=()=>vs.querySelector('.screen'),num=(s,n)=>{const b=s.querySelector('.leader b');if(b)b.textContent=n;};
+const reset=()=>{clearInterval(tm);const s=scr();if(s){s.classList.remove('counting','done');num(s,3);}};
+const run=()=>{const s=scr();if(!s||s.querySelector('iframe,video:not(.pv)'))return;reset();let n=3;s.classList.add('counting');
+tm=setInterval(()=>{n--;if(n<1){clearInterval(tm);s.classList.remove('counting');s.classList.add('done');}else num(s,n);},1000);};
+if(still){const s=scr();if(s){s.classList.add('done');num(s,1);}}
+else if('IntersectionObserver' in window)new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting?run():reset()),{threshold:.5}).observe(vs);
+else{const s=scr();if(s)s.classList.add('done');}}
 // пластинка и фрагмент песни
 const rec=document.getElementById('rec'),aud=document.getElementById('aud'),btns=[...document.querySelectorAll('[data-play]')];
 if(rec){if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){rec.classList.add('out');io.disconnect();}}),{threshold:.4});io.observe(rec);}else rec.classList.add('out');}

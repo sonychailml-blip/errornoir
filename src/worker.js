@@ -480,7 +480,7 @@ async function renderSite(env, override, lang, origin, preview) {
   const frame = (o) => (o.file && !o.poster ? '<video class="pv" src="' + esc(o.file) + '#t=0.5" muted playsinline preload="metadata" aria-hidden="true"></video>' : '');
   const screen = (o) => {
     const attr = o.yt ? ' data-yt="' + esc(o.yt) + '"' : o.vm ? ' data-vimeo="' + esc(o.vm) + '"' : ' data-file="' + esc(o.file) + '"';
-    return '<button type="button" class="screen has"' + attr + ' style="--poster:' + cssUrl(o.poster) + '" aria-label="' + esc(plain(o.x.title) || t.video_alt) + '">' + frame(o) + '<span class="leader"><b>3</b></span>' + (plain(c.video.play) ? '<small class="go">' + PLAY + esc(plain(c.video.play)) + '</small>' : '') + '</button>';
+    return '<button type="button" class="screen has"' + attr + ' style="--poster:' + cssUrl(o.poster) + '" aria-label="' + esc(plain(o.x.title) || t.video_alt) + '">' + frame(o) + '<span class="leader"><b>3</b></span><span class="yt">' + PLAY + '</span>' + (plain(c.video.play) ? '<small class="go">' + PLAY + esc(plain(c.video.play)) + '</small>' : '') + '</button>';
   };
   v['video.text'] = plain(c.video.text) ? '<p>' + rt(c.video.text) + '</p>' : '';
   v['video.screen'] = vids.length
