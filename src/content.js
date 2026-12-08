@@ -95,7 +95,12 @@ export const DEFAULT_CONTENT = {
 
   // Релизы: дискография (обложка, название, год, ссылка)
   releases_head: { title: 'Our', title_ru: 'Наши', accent: 'records', accent_ru: 'релизы', listen: 'Listen', listen_ru: 'Слушать' },
-  releases: [],
+  releases: [
+    { cover: '/media/witch-cover.webp', title: 'Witch', type: 'Single', type_ru: 'Сингл', year: '2026', url: '/listen' },
+    { cover: 'https://f4.bcbits.com/img/a1154385701_16.jpg', title: 'Sadness Goes By', type: 'Single', type_ru: 'Сингл', year: '2026', url: 'https://errornoir.bandcamp.com/track/sadness-goes-by' },
+    { cover: 'https://f4.bcbits.com/img/a2103834015_16.jpg', title: 'Infinity', type: 'Single', type_ru: 'Сингл', year: '2025', url: 'https://errornoir.bandcamp.com/track/infinity' },
+    { cover: 'https://f4.bcbits.com/img/a0208987410_16.jpg', title: 'Time', type: 'Single', type_ru: 'Сингл', year: '2025', url: 'https://errornoir.bandcamp.com/track/time' },
+  ],
 
   // Участники группы
   members_head: { title: 'The', title_ru: 'Состав', accent: 'line-up', accent_ru: 'группы', more: 'Read more', more_ru: 'Читать ещё' },
@@ -107,7 +112,24 @@ export const DEFAULT_CONTENT = {
 
   // Отзывы и пресса
   press_head: { tag: 'Press', tag_ru: 'Пресса', title: 'They', title_ru: 'О нас', accent: 'say', accent_ru: 'говорят' },
-  press: [],
+  press: [
+    { text: 'A dark, theatrical composition… a powerful, visceral work.', text_ru: 'Тёмная, театральная композиция… мощная, пробирающая до глубины работа.',
+      author: 'Radio Castor · France', author_ru: 'Radio Castor · Франция', source: 'On Witch · translated from French', source_ru: 'О песне Witch · перевод с французского',
+      url: 'https://www.radiocastor.com/index.php/error-noir-explore-les-tenebres-de-lhysterie-collective-avec-le-single-alt-rock-et-grunge-witch/' },
+    { text: '“Witch” is one of the best releases of 2026.', text_ru: '«Witch» — один из лучших релизов 2026 года.',
+      author: 'Music For All · Brazil', author_ru: 'Music For All · Бразилия', source: 'Translated from Portuguese', source_ru: 'Перевод с португальского',
+      url: 'https://musicforall.com.br/error-noir-lanca-a-cinematografica-witch-e-promete-invadir-o-mundo-com-sua-musica/' },
+    { text: 'The guitar brings weight, melody and a quality solo, while the vocals deliver all the emotion and power the song calls for. Simply unmissable!',
+      text_ru: 'Гитара даёт тяжесть, мелодию и качественное соло, а вокал передаёт всю эмоцию и силу, которых требует песня. Просто нельзя пропустить!',
+      author: 'Roadie Music · Brazil', author_ru: 'Roadie Music · Бразилия', source: 'On Witch · translated from Portuguese', source_ru: 'О песне Witch · перевод с португальского',
+      url: 'https://roadie-music.com/error-noir-esbanja-talento-na-empolgante-witch/' },
+    { text: 'The raw guitars hit hard from the start, while the drums keep everything moving with so much power.',
+      text_ru: 'Сырые гитары бьют с первых секунд, а барабаны держат всё в движении с огромной силой.',
+      author: 'Yellow & Black', source: 'On Sadness Goes By', source_ru: 'О песне Sadness Goes By · перевод с английского',
+      url: 'https://yellowblackmusic.com/error-noir-sadness-goes-by/' },
+    { text: 'A hypnotic confession filled with dark secrets and deep emotions.', text_ru: 'Гипнотическая исповедь, наполненная тёмными тайнами и глубокими эмоциями.',
+      author: 'Rocker.am · Armenia', author_ru: 'Rocker.am · Армения', source: '', source_ru: 'Перевод с английского', url: '' },
+  ],
 
   // Свои блоки: любой дополнительный раздел (текст, фото, кнопка) перед формой букинга
   custom: [],
@@ -127,7 +149,7 @@ export const DEFAULT_CONTENT = {
     text: 'Alternative rock with psychedelia, grunge and a gothic soul. Clubs, festivals and promoters — let’s talk.',
     text_ru: 'Альтернативный рок с психоделикой, гранжем и готической душой. Клубы, фестивали, промоутеры — давайте обсудим.',
     btn_book: 'Let’s collaborate', btn_book_ru: 'Обсудить сотрудничество',
-    presskit_label: 'Press kit', presskit_label_ru: 'Пресс-кит', presskit_url: '', presskit_file: '',
+    presskit_label: 'Press kit', presskit_label_ru: 'Пресс-кит', presskit_url: '/press-kit', presskit_file: '',
     card_tag: 'Error Noir · live',
     card_title: 'Next dates', card_title_ru: 'Ближайшие концерты',
     tickets: 'Tickets', tickets_ru: 'Билеты',
@@ -159,6 +181,26 @@ export const DEFAULT_CONTENT = {
     ['door', 'Open door'], ['numbers', 'Numbers'], ['drummer', 'The drummer'], ['portrait', 'The portrait'], ['wolf2', 'The wolf'],
   ].map(([id, name]) => ({ img: '/media/cards/' + id + '.webp', name })),
 
+  // Страница пресс-кита (/press-kit). Дискография — из «Релизов», цитаты — из «Прессы», фото — с первого экрана, «О группе» и галереи, ссылки — из «Контактов».
+  presskit: {
+    tag: 'Electronic press kit', tag_ru: 'Пресс-кит',
+    h_about: 'About', h_about_ru: 'О группе',
+    about: 'Error Noir is an independent alternative rock band from Tbilisi, working at the intersection of music, philosophy and cinematic art.\n\nThe band’s sound combines melancholic melodies, hypnotic rhythms, expressive vocals and powerful guitar energy. Its musical drama rests on the contrast between intimacy and expression, contemplation and inner protest.\n\nIn their songs, Error Noir explores identity, the nature of human relationships, freedom, time and existence. The personal intertwines with the universal, the philosophical with the social.\n\nVisual storytelling holds a special place in the band’s work: noir aesthetics, symbolism and cinematic imagery become an extension of the musical statement.\n\nFrom the existential reflections of Time and the exploration of human connection in Infinity to the social critique of Witch, Error Noir looks at human nature from different angles while keeping its emotional depth and recognisable atmosphere.\n\nThe band performs live in Georgia and Armenia, plays festivals and takes part in projects that bring music together with other art forms.',
+    about_ru: 'Error Noir — независимая альтернативная рок-группа из Тбилиси, работающая на пересечении музыки, философии и кинематографического искусства.\n\nЗвучание коллектива объединяет меланхоличную мелодику, гипнотические ритмы, выразительный вокал и мощную гитарную энергетику. В основе музыкальной драматургии — контраст между интимностью и экспрессией, созерцательностью и внутренним протестом.\n\nВ своих композициях Error Noir обращается к вопросам идентичности, природы человеческих отношений, свободы, времени и существования. Личное переплетается с универсальным, а философское — с социальным.\n\nОсобое место в творчестве группы занимает визуальное повествование. Эстетика нуара, символизм и кинематографические образы становятся продолжением музыкального высказывания.\n\nОт экзистенциальных размышлений в Time и исследования человеческой взаимосвязи в Infinity до социальной критики в Witch — Error Noir рассматривает человеческую природу с разных сторон, сохраняя эмоциональную глубину и узнаваемую атмосферу.\n\nГруппа ведёт концертную деятельность в Грузии и Армении, выступает на фестивалях и участвует в проектах, объединяющих музыку с другими формами искусства.',
+    h_sound: 'Sound', h_sound_ru: 'Звучание',
+    sound: 'Alternative Rock / Psychedelic Rock / Trip-Hop Influences',
+    h_disco: 'Discography', h_disco_ru: 'Дискография',
+    h_press: 'Press', h_press_ru: 'Пресса',
+    h_live: 'Live', h_live_ru: 'Концерты',
+    live: 'DiliRock Festival, Armenia\nError Noir & Yahe, Armenia\nRock & Burlesque, Georgia\nMonsters of Tease, Georgia',
+    live_ru: 'DiliRock Festival, Армения\nError Noir & Yahe, Армения\nRock & Burlesque, Грузия\nMonsters of Tease, Грузия',
+    h_photos: 'Photos', h_photos_ru: 'Фото',
+    photos_note: 'Click a photo to open it in full size.', photos_note_ru: 'Нажмите на фото, чтобы открыть его в полном размере.',
+    h_links: 'Official links', h_links_ru: 'Официальные ссылки',
+    h_contact: 'Contact', h_contact_ru: 'Связь',
+    back: '← errornoir site', back_ru: '← на сайт',
+  },
+
   booking: {
     tag: 'Contact', tag_ru: 'Связь',
     title: 'Get in', title_ru: 'Свяжитесь',
@@ -178,7 +220,7 @@ export const DEFAULT_CONTENT = {
 
   contacts: {
     email: '', phone: '+995 568 533 526',
-    instagram: 'https://www.instagram.com/error_noir', youtube: 'https://www.youtube.com/@ErrorNoir', facebook: '', tiktok: '',
+    instagram: 'https://www.instagram.com/error_noir', youtube: 'https://www.youtube.com/@ErrorNoir', facebook: '', tiktok: 'https://www.tiktok.com/@error.noir', bandcamp: 'https://errornoir.bandcamp.com',
     telegram_channel: 'https://t.me/errornoir', telegram: 'holymollymo', whatsapp: '+995 568 533 526',
     city: 'Tbilisi · Batumi, Georgia', city_ru: 'Тбилиси · Батуми, Грузия',
   },

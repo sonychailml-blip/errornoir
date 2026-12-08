@@ -4,6 +4,7 @@ import TEMPLATE from './template.html';
 import ADMIN from './admin.html';
 import LOGIN from './login.html';
 import LISTEN from './listen.html';
+import PRESSKIT from './presskit.html';
 import { DEFAULT_CONTENT } from './content.js';
 
 const KEY = 'content';
@@ -52,6 +53,8 @@ export default {
     if (path === '/ru' || path === '/ru/') return renderSite(env, null, 'ru', url.origin);
     if (path === '/listen' || path === '/listen/') return renderListen(env, 'en', url.origin);
     if (path === '/ru/listen' || path === '/ru/listen/') return renderListen(env, 'ru', url.origin);
+    if (path === '/press-kit' || path === '/press-kit/') return renderPressKit(env, 'en', url.origin);
+    if (path === '/ru/press-kit' || path === '/ru/press-kit/') return renderPressKit(env, 'ru', url.origin);
     if (path === '/robots.txt') return new Response('User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/\n\nSitemap: ' + url.origin + '/sitemap.xml\n', { headers: { 'content-type': 'text/plain; charset=utf-8' } });
     if (path === '/sitemap.xml') return sitemap(url.origin);
     if (path === '/api/booking' && request.method === 'POST') return saveBooking(request, env);
@@ -315,7 +318,7 @@ function ytId(u) {
 
 // Ссылка на страницу сайта с учётом языка: «/listen» на русской версии становится «/ru/listen».
 function langUrl(u, lang) {
-  return lang === 'ru' && u === '/listen' ? '/ru/listen' : u;
+  return lang === 'ru' && (u === '/listen' || u === '/press-kit') ? '/ru' + u : u;
 }
 
 // Страница «Все площадки»: обложка сингла и ссылки на песню на всех площадках.
@@ -337,12 +340,63 @@ async function renderListen(env, lang, origin) {
   return new Response(html, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache' } });
 }
 
+// Пресс-кит: о группе, звучание, дискография, пресса, концерты, фото, ссылки и связь — всё из содержимого сайта.
+async function renderPressKit(env, lang, origin) {
+  const c = localize(await getContent(env), lang);
+  const p = c.presskit, k = c.contacts, t = UI[lang];
+  const sec = (h, inner) => (inner ? '<section><h2>' + rt(h) + '</h2><div class="body">' + inner + '</div></section>' : '');
+  const about = paras(p.about).replace('<p>', '<p class="lead">');
+  const disc = c.releases.filter((r) => plain(r.title)).map((r) => {
+    const u = langUrl(safeUrl(r.url), lang), tag = u ? 'a' : 'div';
+    return '<' + tag + (u ? ' href="' + esc(u) + '"' + ext(u) : '') + '><div class="cv" style="background-image:' + cssUrl(r.cover) + '"></div><b>' + rt(r.title) + '</b><small>' + esc([r.type, r.year].map(plain).filter(Boolean).join(' · ')) + '</small></' + tag + '>';
+  }).join('');
+  const press = c.press.filter((q) => plain(q.text)).map((q) => {
+    const u = safeUrl(q.url);
+    const meta = [plain(q.author) ? rt(q.author) : '', plain(q.source) ? rt(q.source) : ''].filter(Boolean).join(' · ');
+    return '<div class="q"><blockquote>' + rt(q.text) + '</blockquote><p>' + meta + (u ? ' · <a href="' + esc(u) + '" target="_blank" rel="noopener">↗</a>' : '') + '</p></div>';
+  }).join('');
+  const live = String(p.live || '').split(/\n/).map((x) => x.trim()).filter(Boolean).map((x) => '<li>' + rt(x) + '</li>').join('');
+  const photos = [c.hero.photo_wide, c.hero.photo_tall, c.band.photo].concat(c.gallery.map((g) => g.img)).map(safeUrl).filter(Boolean)
+    .filter((x, i, a) => a.indexOf(x) === i).map((x) => '<a href="' + esc(x) + '" target="_blank" rel="noopener" style="background-image:' + cssUrl(x) + '" aria-label="Error Noir"></a>').join('');
+  const L = (n, href, text) => '<a href="' + esc(href) + '" target="_blank" rel="noopener">' + icon(n) + '<span>' + esc(text) + '</span></a>';
+  const links = [['Instagram', 'instagram'], ['YouTube', 'youtube'], ['TikTok', 'tiktok'], ['Bandcamp', 'bandcamp'], ['Telegram', 'telegram_channel'], ['Facebook', 'facebook']]
+    .filter((x) => safeUrl(k[x[1]])).map((x) => L(x[0], safeUrl(k[x[1]]), x[1] === 'telegram_channel' ? t.tg_channel : x[0]));
+  links.push(L('Link', origin + (lang === 'ru' ? '/ru/listen' : '/listen'), plain(c.stream.all_label).replace(/[↗→]/g, '').trim() || 'Music'));
+  const contact = [];
+  if (plain(k.email)) contact.push(L('Email', 'mailto:' + plain(k.email), plain(k.email)));
+  if (tgLink(k.telegram)) contact.push(L('Telegram', tgLink(k.telegram), /^\+?[\d\s()-]{8,}$/.test(plain(k.telegram)) ? 'Telegram' : '@' + plain(k.telegram).replace(/^@/, '')));
+  if (waLink(k.whatsapp)) contact.push(L('WhatsApp', waLink(k.whatsapp), 'WhatsApp'));
+  if (plain(k.phone)) contact.push(L('Phone', 'tel:' + plain(k.phone).replace(/[^\d+]/g, ''), plain(k.phone)));
+  const sections = [
+    sec(p.h_about, about),
+    sec(p.h_sound, plain(p.sound) ? '<p class="sound">' + rt(p.sound) + '</p>' : ''),
+    sec(p.h_disco, disc ? '<div class="disc">' + disc + '</div>' : ''),
+    sec(p.h_press, press),
+    sec(p.h_live, live ? '<ul class="live">' + live + '</ul>' : ''),
+    sec(p.h_photos, photos ? '<div class="photos">' + photos + '</div>' + (plain(p.photos_note) ? '<small>' + rt(p.photos_note) + '</small>' : '') : ''),
+    sec(p.h_links, links.length ? '<div class="links">' + links.join('') + '</div>' : ''),
+    sec(p.h_contact, contact.length ? '<div class="links">' + contact.join('') + '</div>' : ''),
+  ].join('\n');
+  const hero = safeUrl(c.band.photo) || safeUrl(c.hero.photo_wide) || '/media/stage-wide.webp';
+  const v = {
+    lang, home: lang === 'ru' ? '/ru' : '/', back: esc(plain(p.back) || '←'), site: esc(origin.replace(/^https?:\/\//, '')),
+    on_en: lang === 'en' ? ' class="on"' : '', on_ru: lang === 'ru' ? ' class="on"' : '',
+    title: esc('Error Noir — ' + (plain(p.tag) || 'Press kit')), desc: esc(plain(p.about).slice(0, 180)),
+    url: esc(origin + (lang === 'ru' ? '/ru/press-kit' : '/press-kit')), image: esc(hero.startsWith('/') ? origin + hero : hero),
+    favicon: esc(safeUrl(c.brand.favicon) || '/media/logo-sm.webp'), logo: esc(safeUrl(c.brand.logo_footer) || safeUrl(c.brand.logo) || '/media/logo-sm.webp'),
+    hero: cssUrl(hero), tag: rt(p.tag), sections, year: String(new Date().getUTCFullYear()),
+  };
+  const html = PRESSKIT.replace(/\{\{(\w+)\}\}/g, (_, x) => (v[x] != null ? v[x] : ''));
+  return new Response(html, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache' } });
+}
+
 function sitemap(origin) {
   const alt = '<xhtml:link rel="alternate" hreflang="en" href="' + origin + '/"/><xhtml:link rel="alternate" hreflang="ru" href="' + origin + '/ru"/>';
   const xml = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">' +
     '<url><loc>' + origin + '/</loc>' + alt + '<changefreq>weekly</changefreq></url>' +
     '<url><loc>' + origin + '/ru</loc>' + alt + '<changefreq>weekly</changefreq></url>' +
-    '<url><loc>' + origin + '/listen</loc></url><url><loc>' + origin + '/ru/listen</loc></url></urlset>\n';
+    '<url><loc>' + origin + '/listen</loc></url><url><loc>' + origin + '/ru/listen</loc></url>' +
+    '<url><loc>' + origin + '/press-kit</loc></url><url><loc>' + origin + '/ru/press-kit</loc></url></urlset>\n';
   return new Response(xml, { headers: { 'content-type': 'application/xml; charset=utf-8' } });
 }
 
@@ -355,6 +409,7 @@ const ICONS = {
   TikTok: '<path d="M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5"/><path d="M14 3c.5 2.6 2.4 4.4 5 4.6"/>',
   Email: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 6 8.5 7 8.5-7"/>',
   Phone: '<path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z"/>',
+  Bandcamp: '<path d="M2.5 17.5h12.5l6.5-11H9z"/>',
   Link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
 };
 function tgLink(v) {
@@ -524,7 +579,7 @@ async function renderSite(env, override, lang, origin, preview) {
   const head = (h, id, cls, inner) => '<section class="' + cls + ' band xs" id="' + id + '"><div class="in">' + (plain(h.tag) ? '<p class="mono">' + rt(h.tag) + '</p>' : '') +
     '<h2 class="h">' + rt(h.title) + (plain(h.accent) ? ' <em>' + rt(h.accent) + '</em>' : '') + '</h2>' + inner + '</div></section>';
   v['releases'] = show.releases ? head(c.releases_head, 'releases', 'rels', '<div class="rgrid">' + releases.map((r) => {
-    const u = safeUrl(r.url), tag = u ? 'a' : 'div';
+    const u = langUrl(safeUrl(r.url), lang), tag = u ? 'a' : 'div';
     const meta = [r.type, r.year].map(plain).filter(Boolean).join(' · ');
     return '<' + tag + ' class="rel"' + (u ? ' href="' + esc(u) + '"' + ext(u) : '') + '><div class="cv" style="background-image:' + cssUrl(r.cover) + '"></div><b>' + rt(r.title) + '</b>' +
       (meta ? '<small>' + esc(meta) + '</small>' : '') + (u && plain(c.releases_head.listen) ? '<span>' + esc(plain(c.releases_head.listen)) + ' →</span>' : '') + '</' + tag + '>';
@@ -579,7 +634,7 @@ async function renderSite(env, override, lang, origin, preview) {
   v['live.bg'] = '--lp:' + cssUrl(c.live.photo);
   let lb = '';
   if (show.booking && plain(c.live.btn_book)) lb += '<a class="tk r" href="#contact">' + esc(plain(c.live.btn_book)) + '</a>';
-  const kit = safeUrl(c.live.presskit_url) || safeUrl(c.live.presskit_file);
+  const kit = langUrl(safeUrl(c.live.presskit_url), lang) || safeUrl(c.live.presskit_file);
   if (kit && plain(c.live.presskit_label)) lb += '<a class="tk" href="' + esc(kit) + '" target="_blank" rel="noopener">' + esc(plain(c.live.presskit_label)) + '</a>';
   v['live.btns'] = lb;
   const day = (iso) => { const [, mo, da] = iso.split('-').map(Number); return da + ' ' + t.months[mo - 1]; };
@@ -635,7 +690,7 @@ async function renderSite(env, override, lang, origin, preview) {
     else if (x.type === 'email') direct.push(L('Email', 'mailto:' + val, lab ? lab + ': ' + val : val));
     else if (safeUrl(val)) direct.push(L('Link', safeUrl(val), lab || val.replace(/^https?:\/\//, '').replace(/\/$/, ''), true));
   }
-  for (const [n, key] of [['Instagram', 'instagram'], ['YouTube', 'youtube'], ['Telegram', 'telegram_channel'], ['TikTok', 'tiktok'], ['Facebook', 'facebook']]) if (safeUrl(k[key])) social.push(L(n, safeUrl(k[key]), key === 'telegram_channel' ? t.tg_channel : n, true));
+  for (const [n, key] of [['Instagram', 'instagram'], ['YouTube', 'youtube'], ['Telegram', 'telegram_channel'], ['TikTok', 'tiktok'], ['Bandcamp', 'bandcamp'], ['Facebook', 'facebook']]) if (safeUrl(k[key])) social.push(L(n, safeUrl(k[key]), key === 'telegram_channel' ? t.tg_channel : n, true));
   // соцсети вверху: значки в шапке на компьютере, строка внизу выпадающего меню на телефоне
   const top = String(c.brand.header_social || '') === '1' ? social : [];
   v['header.social'] = top.length ? '<div class="hsoc">' + top.map((x) => x.replace('<span>', '<span hidden>').replace('<a ', '<a aria-label="' + esc((x.match(/<span>([^<]*)<\/span>/) || [])[1] || '') + '" ')).join('') + '</div>' : '';
@@ -646,7 +701,7 @@ async function renderSite(env, override, lang, origin, preview) {
   v['footer.links'] = social.length ? '<div class="links">' + social.join('') + '</div>' : '';
 
   // разметка для поисковиков
-  const sameAs = ['instagram', 'youtube', 'telegram_channel', 'tiktok', 'facebook'].map((x) => safeUrl(k[x])).filter(Boolean);
+  const sameAs = ['instagram', 'youtube', 'telegram_channel', 'tiktok', 'bandcamp', 'facebook'].map((x) => safeUrl(k[x])).filter(Boolean);
   const group = { '@type': 'MusicGroup', '@id': origin + '/#band', name: 'Error Noir', url: origin + (lang === 'ru' ? '/ru' : '/'), logo: origin + '/media/logo.webp', image: v['seo.image'].replace(/&amp;/g, '&'), description: plain(c.seo.desc), genre: ['Alternative rock', 'Psychedelic rock', 'Grunge', 'Trip hop'], sameAs };
   const events = (show.live ? gigs : []).slice(0, 10).map((g) => {
     const ev = { '@type': 'MusicEvent', name: 'Error Noir' + (plain(g.city) ? ' — ' + plain(g.city) : ''), startDate: g.date + (/^\d{2}:\d{2}$/.test(g.time) ? 'T' + g.time + ':00+04:00' : ''), eventStatus: 'https://schema.org/EventScheduled', eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode', performer: { '@id': origin + '/#band' }, location: { '@type': 'Place', name: plain(g.venue || g.city), address: plain(g.city) } };

@@ -222,7 +222,7 @@ var SECTIONS=[
   item:function(x){return (x.date?fmtDate(x.date)+' · ':'')+(x.city||'Новый концерт')+(x.venue?', '+x.venue:'');},
   fields:[['date','Дата',D],['time','Время',TM],['city','Город'],['venue','Площадка'],['note','Примечание',T,'Например: с группой …'],['tickets_url','Ссылка на билеты',U],['tickets_label','Текст кнопки билетов',T,'Если пусто — общая подпись ниже']],
   blank:{date:'',time:'20:00',city:'',venue:'',note:'',tickets_url:'',tickets_label:''},top:1,
-  parts:[{obj:'live',title:'Тексты блока',fields:[['title','Заголовок'],['accent','Конец заголовка (красным)'],['text','Текст',TA],['photo','Фон блока',IMG,'Фото сильно затемняется'],['btn_book','Кнопка «Пригласить»'],['presskit_label','Кнопка пресс-кита'],['presskit_url','Ссылка на пресс-кит',U,'Например, на Google Диск. Или загрузите PDF ниже'],['presskit_file','Пресс-кит файлом',PDF,'PDF до 24 МБ'],
+  parts:[{obj:'live',title:'Тексты блока',fields:[['title','Заголовок'],['accent','Конец заголовка (красным)'],['text','Текст',TA],['photo','Фон блока',IMG,'Фото сильно затемняется'],['btn_book','Кнопка «Пригласить»'],['presskit_label','Кнопка пресс-кита'],['presskit_url','Ссылка на пресс-кит',T,'/press-kit — своя страница пресс-кита (вкладка «Пресс-кит»). Можно вставить внешнюю ссылку или загрузить PDF ниже'],['presskit_file','Пресс-кит файлом',PDF,'PDF до 24 МБ'],
     ['card_tag','Карточка: верхняя строка'],['card_title','Карточка: заголовок'],['tickets','Кнопка билетов по умолчанию'],['tba','Вместо даты, когда концертов нет'],['empty_title','Нет концертов: строка 1'],['empty_text','Нет концертов: пояснение 1'],['ask_title','Нет концертов: строка 2'],['ask_text','Нет концертов: пояснение 2']]}]},
  {id:'press',title:'Отзывы и пресса',list:'press',vis:'press',hint:'Цитаты из статей, отзывы зрителей и организаторов. Только настоящие и с согласия автора. Блок появляется, когда добавлена хотя бы одна цитата.',
   item:function(x){return x.author||((x.text||'Новая цитата').slice(0,40)+'…');},
@@ -246,10 +246,13 @@ var SECTIONS=[
   fields:[['tag','Строка над заголовком'],['title','Заголовок'],['accent','Конец заголовка (красным)'],['text','Текст',TA],['write_us','Строка над контактами'],['with_social','Контакты у формы',SEL,'Сами контакты — во вкладке «Контакты»',{options:[['','Только Telegram, WhatsApp, телефон и почта'],['1','Плюс соцсети']]}]],
   parts:[{obj:'booking',title:'Форма',fields:[['f_name','Поле 1: подпись'],['f_name_ph','Поле 1: подсказка'],['f_contact','Поле 2: подпись'],['f_contact_ph','Поле 2: подсказка'],['f_msg','Поле 3: подпись'],['f_msg_ph','Поле 3: подсказка'],['f_send','Кнопка'],['form_done','Ответ после отправки'],['err_fill','Ошибка: не заполнено',TA],['err_send','Ошибка: не отправилось',TA]]}]},
  {id:'contacts',title:'Контакты',obj:'contacts',list:'contacts_extra',listTitle:'Дополнительные контакты',hint:'Почта, Telegram, WhatsApp и телефон показываются у формы букинга, соцсети — там же и в подвале. Пустые поля на сайте не показываются.',
-  fields:[['email','Почта для букинга'],['telegram','Telegram для связи',T,'Ник (например errornoir) или номер телефона с кодом страны'],['whatsapp','WhatsApp',T,'Номер с кодом страны: +995…'],['phone','Телефон'],['instagram','Instagram',U],['youtube','YouTube',U],['telegram_channel','Telegram-канал',U,'Ссылка вида https://t.me/…'],['tiktok','TikTok',U],['facebook','Facebook',U],['city','Строка в подвале',T,'Например: Tbilisi · Batumi, Georgia']],
+  fields:[['email','Почта для букинга'],['telegram','Telegram для связи',T,'Ник (например errornoir) или номер телефона с кодом страны'],['whatsapp','WhatsApp',T,'Номер с кодом страны: +995…'],['phone','Телефон'],['instagram','Instagram',U],['youtube','YouTube',U],['telegram_channel','Telegram-канал',U,'Ссылка вида https://t.me/…'],['tiktok','TikTok',U],['bandcamp','Bandcamp',U],['facebook','Facebook',U],['city','Строка в подвале',T,'Например: Tbilisi · Batumi, Georgia']],
   item:function(x){var o=CONTACT_TYPES.filter(function(t){return t[0]===x.type;})[0];return (o?o[1]:'Контакт')+(x.value?' · '+x.value:'');},
   listFields:function(){return [['type','Тип',SEL,null,{options:CONTACT_TYPES}],['value','Номер, ник или адрес',T,'WhatsApp и телефон — с кодом страны: +995…'],['label','Подпись',T,'Необязательно. Например: менеджер']];},
   blank:{type:'email',value:'',label:''}},
+ {id:'presskit',title:'Пресс-кит',obj:'presskit',hint:'Страница для организаторов и прессы: адрес /press-kit (русская — /ru/press-kit). На неё ведёт кнопка «Пресс-кит» в блоке концертов. Дискография берётся из вкладки «Релизы», цитаты — из «Отзывы и пресса», фото — с первого экрана, «О группе» и «Галереи», ссылки и связь — из «Контактов». Пустой раздел на странице не показывается.',
+  fields:[['tag','Подпись над названием группы'],['h_about','Заголовок: о группе'],['about','О группе',TA,'Пустая строка — новый абзац; первый абзац крупнее'],['h_sound','Заголовок: звучание'],['sound','Звучание (жанры)'],
+   ['h_live','Заголовок: концерты'],['live','Где выступали',TA,'Каждый концерт или фестиваль — с новой строки'],['h_disco','Заголовок: дискография'],['h_press','Заголовок: пресса'],['h_photos','Заголовок: фото'],['photos_note','Подпись под фото'],['h_links','Заголовок: ссылки'],['h_contact','Заголовок: связь'],['back','Ссылка назад на сайт']]},
  {id:'seo',title:'SEO и подвал',obj:'seo',hint:'Как сайт выглядит в Google и в превью ссылки в мессенджерах, и подпись внизу страницы.',
   fields:[['title','Заголовок вкладки и поиска',T,'До 60 знаков'],['desc','Описание для поиска',TA,'Около 150 знаков. Оформление здесь не работает'],['image','Картинка для превью ссылки',IMG,'1200×630. Если нет — фото первого экрана']],
   parts:[{obj:'footer',title:'Подвал',fields:[['note','Строка в подвале',T,'Например: Pre-order the deck now'],['link_label','Ссылка в строке: текст'],['url','Ссылка в строке',U],['copy','Текст после © и года']]}]},
@@ -262,7 +265,7 @@ function fmtDate(iso){var p=iso.split('-');return +p[2]+' '+MONTHS[+p[1]-1]+' '+
 function today(){var d=new Date(Date.now()+4*3600e3);return d.toISOString().slice(0,10);}
 
 var data=null, orders=[], dirty=false, cur='hero', lang='en';
-var SHARED={email:1,phone:1,telegram_channel:1,instagram:1,youtube:1,tiktok:1,facebook:1,telegram:1,whatsapp:1,value:1,type:1,label:0};
+var SHARED={bandcamp:1,email:1,phone:1,telegram_channel:1,instagram:1,youtube:1,tiktok:1,facebook:1,telegram:1,whatsapp:1,value:1,type:1,label:0};
 var $=function(id){return document.getElementById(id);};
 function el(tag,attrs,kids){var e=document.createElement(tag);for(var k in attrs||{}){if(k==='text')e.textContent=attrs[k];else if(k.slice(0,2)==='on')e.addEventListener(k.slice(2),attrs[k]);else e.setAttribute(k,attrs[k]);}(kids||[]).forEach(function(c){if(c)e.appendChild(typeof c==='string'?document.createTextNode(c):c);});return e;}
 function toast(t){var x=$('toast');x.textContent=t;x.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(function(){x.classList.remove('on');},2600);}
@@ -545,7 +548,7 @@ $('lnRu').addEventListener('click',function(){setLang('ru');});
 $('lnEn').addEventListener('click',function(){setLang('en');});
 
 /* ---------- предпросмотр ---------- */
-var ANCHOR={brand:'#scene',releases:'#releases',members:'#members',gallery:'#gallery',press:'#press',custom:'.cust',hero:'#scene',nav:'#scene',stream:'.stream',single:'#music',news:'#news',reels:'#news',video:'#video',band:'#band',live:'#live',merch:'#merch',booking:'#contact',contacts:'#contact',seo:'footer'};
+var ANCHOR={presskit:'#live',brand:'#scene',releases:'#releases',members:'#members',gallery:'#gallery',press:'#press',custom:'.cust',hero:'#scene',nav:'#scene',stream:'.stream',single:'#music',news:'#news',reels:'#news',video:'#video',band:'#band',live:'#live',merch:'#merch',booking:'#contact',contacts:'#contact',seo:'footer'};
 var pvMode='desk', pvTimer=null, pvSeq=0;
 function pvVisible(){return innerWidth>=1180||$('pv').classList.contains('open');}
 function schedulePreview(ms){clearTimeout(pvTimer);pvTimer=setTimeout(refreshPreview,ms==null?600:ms);}
