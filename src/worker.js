@@ -398,7 +398,8 @@ async function renderPressKit(env, lang, origin) {
     sec(p.h_sound, plain(p.sound) ? '<p class="sound">' + rt(p.sound) + '</p>' : ''),
     sec(p.h_disco, disc ? '<div class="disc">' + disc + '</div>' : ''),
     sec(p.h_press, press),
-    sec(p.h_live, (live ? '<ul class="live">' + live + '</ul>' : '') + (posters ? '<div class="posters">' + posters + '</div>' : '')),
+    sec(p.h_live, (live ? '<ul class="live">' + live + '</ul>' : '') + (posters ? '<div class="posters">' + posters + '</div>' : '') +
+      (plain(p.posters_link) && c.visible.past === '1' && c.past.some((x) => safeUrl(x.img)) ? '<p class="more"><a href="' + (lang === 'ru' ? '/ru' : '/') + '#live">' + esc(plain(p.posters_link)) + '</a></p>' : '')),
     sec(p.h_photos, photos ? '<div class="photos">' + photos + '</div>' + (plain(p.photos_note) ? '<small>' + rt(p.photos_note) + '</small>' : '') : ''),
     sec(p.h_links, links.length ? '<div class="links">' + links.join('') + '</div>' : ''),
     sec(p.h_contact, contact.length ? '<div class="links">' + contact.join('') + '</div>' : ''),
