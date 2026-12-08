@@ -37,8 +37,11 @@ export const DEFAULT_CONTENT = {
   platforms: [
     { name: 'Spotify', url: 'https://found.ee/Rpb6aY', strip: '1' },
     { name: 'Apple Music', url: 'https://found.ee/C1ukMH', strip: '1' },
-    { name: 'YouTube', url: 'https://youtu.be/LX-eMs_y-z4', strip: '1' },
-    { name: 'Deezer', url: 'https://found.ee/DqrMWx', strip: '1' },
+    { name: 'YouTube Music', url: 'https://music.youtube.com/watch?v=LX-eMs_y-z4', strip: '1' },
+    { name: 'Bandcamp', url: 'https://errornoir.bandcamp.com/track/witch', strip: '1' },
+    { name: 'YouTube', url: 'https://youtu.be/LX-eMs_y-z4', strip: '' },
+    { name: 'Tidal', url: 'https://tidal.com/track/568876005', strip: '' },
+    { name: 'Deezer', url: 'https://found.ee/DqrMWx', strip: '' },
     { name: 'Amazon Music', url: 'https://found.ee/9Yx6w5', strip: '' },
     { name: 'iTunes', url: 'https://found.ee/O0oAKd', strip: '' },
     { name: 'Pandora', url: 'https://found.ee/w3vDTk', strip: '' },
