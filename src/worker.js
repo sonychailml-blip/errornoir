@@ -305,7 +305,10 @@ function rt(text) {
     .replace(/&lt;br\s*\/?&gt;/gi, '<br>')
     .replace(BOLD, '<b>$1</b>')
     .replace(ITAL, '$1<i>$2</i>')
-    .replace(/\r?\n/g, '<br>');
+    .replace(/\r?\n/g, '<br>')
+    // типографика: короткие слова («с», «и», «на», «a», «of») не остаются в конце строки, Error Noir не разрывается
+    .replace(/(^|[\s(«">])([A-Za-zА-Яа-яЁё]{1,2}) (?=[^\s<])/g, '$1$2\u00a0')
+    .replace(/Error Noir/g, 'Error\u00a0Noir');
 }
 // Тот же текст без оформления — для атрибутов, заголовка вкладки и описания для поисковиков.
 function plain(text) {
@@ -535,9 +538,20 @@ async function renderSite(env, override, lang, origin, preview) {
   v['brand.favicon'] = esc(safeUrl(c.brand.favicon) || '/media/logo-sm.webp');
   v['hero.now'] = String(c.brand.hero_anim || '') === '1' ? '' : ' data-now="1"';
   const annUrl = langUrl(safeUrl(c.announce.url), lang);
-  v['announce'] = on('announce') && plain(c.announce.text)
-    ? '<div class="ann band"><div class="in"><span>' + rt(c.announce.text) + '</span>' + (annUrl && plain(c.announce.link_label) ? '<a href="' + esc(annUrl) + '"' + ext(annUrl) + '>' + esc(plain(c.announce.link_label)) + '</a>' : '') + '</div></div>'
-    : '';
+  const annParts = [];
+  if (on('announce') && plain(c.announce.text)) annParts.push('<span>' + rt(c.announce.text) + '</span>' + (annUrl && plain(c.announce.link_label) ? '<a href="' + esc(annUrl) + '"' + ext(annUrl) + '>' + esc(plain(c.announce.link_label)) + '</a>' : ''));
+  // ближайший концерт: берётся из списка «Концерты», прошедшие не показываются
+  const ng = c.announce.gig === '1' && show.live ? gigs[0] : null;
+  if (ng) {
+    const [, mo, da] = ng.date.split('-').map(Number);
+    const when = da + ' ' + t.months[mo - 1] + (plain(ng.time) ? ', ' + plain(ng.time) : '');
+    const where = [ng.city, ng.venue].map(plain).filter(Boolean).join(', ');
+    const tk = safeUrl(ng.tickets_url);
+    const lnk = tk ? [tk, plain(ng.tickets_label) || plain(c.announce.gig_tickets) || plain(c.live.tickets)] : ['#live', plain(c.announce.gig_more)];
+    annParts.push('<span class="ng">' + (plain(c.announce.gig_label) ? '<b>' + esc(plain(c.announce.gig_label)) + ':</b> ' : '') + esc(when) + (where ? ' · ' + esc(where) : '') + '</span>' +
+      (lnk[1] ? '<a href="' + esc(lnk[0]) + '"' + (tk ? ext(tk) : '') + '>' + esc(lnk[1]) + ' →</a>' : ''));
+  }
+  v['announce'] = annParts.length ? '<div class="ann band"><div class="in">' + annParts.join('<i class="asep">✦</i>') + '</div></div>' : '';
 
   // первый экран
   v['hero.photo_style'] = '--pw:' + cssUrl(c.hero.photo_wide) + ';--pt:' + cssUrl(c.hero.photo_tall || c.hero.photo_wide);

@@ -7,7 +7,11 @@ export const DEFAULT_CONTENT = {
 
   // Оформление: логотипы и иконка сайта (пусто — стандартные), полоса-объявление над первым экраном
   brand: { logo: '', logo_footer: '', favicon: '', hero_anim: '1', header_social: '1' },
-  announce: { text: 'New single Witch is out', text_ru: 'Вышел новый сингл Witch', link_label: 'Listen', link_label_ru: 'Слушать', url: '/listen' },
+  announce: {
+    text: 'New single Witch is out', text_ru: 'Вышел новый сингл Witch', link_label: 'Listen', link_label_ru: 'Слушать', url: '/listen',
+    // ближайший концерт из «Концертов» — сам появляется в этой полосе и сам исчезает, когда концертов нет
+    gig: '1', gig_label: 'Next show', gig_label_ru: 'Ближайший концерт', gig_tickets: 'Tickets', gig_tickets_ru: 'Билеты', gig_more: 'Details', gig_more_ru: 'Подробнее',
+  },
 
   // Порядок и подписи пунктов меню. Заполняется само (normMenu в worker.js), здесь пусто.
   menu: [],
