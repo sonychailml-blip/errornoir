@@ -394,7 +394,7 @@ async function renderPressKit(env, lang, origin) {
     const alt = esc([plain(x.title), plain(x.date), plain(x.place)].filter(Boolean).join(' · ') || 'Error Noir');
     return '<a href="' + esc(safeUrl(x.img)) + '" target="_blank" rel="noopener"><img src="' + esc(safeUrl(x.img)) + '" alt="' + alt + '" loading="lazy"><small>' + esc([plain(x.date), plain(x.place)].filter(Boolean).join(' · ')) + '</small></a>';
   }).join('');
-  // фото: свой список пресс-кита; если он пуст — фото с первого экрана, «О группе» и галереи
+  // фото: только свой список пресс-кита; галерея сайта сюда не попадает. Пока список пуст — фото с первого экрана и «О группе» (можно выключить)
   const own = (c.presskit_photos || []).filter((x) => safeUrl(x.img));
   const photos = own.length
     ? own.map((x) => {
@@ -403,7 +403,7 @@ async function renderPressKit(env, lang, origin) {
       return '<figure><a href="' + esc(img) + '" target="_blank" rel="noopener" style="background-image:' + cssUrl(img) + '" aria-label="' + esc(plain(x.caption) || 'Error Noir') + '"></a>' +
         (meta || orig ? '<figcaption>' + meta + (orig && plain(p.download) ? '<a class="dl" href="' + esc(orig) + '" download>' + esc(plain(p.download)) + ' ↓</a>' : '') + '</figcaption>' : '') + '</figure>';
     }).join('')
-    : [c.hero.photo_wide, c.hero.photo_tall, c.band.photo].concat(c.gallery.map((g) => g.img)).map(safeUrl).filter(Boolean)
+    : (p.photos_fallback === '' ? [] : [c.hero.photo_wide, c.hero.photo_tall, c.band.photo]).map(safeUrl).filter(Boolean)
       .filter((x, i, a) => a.indexOf(x) === i).map((x) => '<figure><a href="' + esc(x) + '" target="_blank" rel="noopener" style="background-image:' + cssUrl(x) + '" aria-label="Error Noir"></a></figure>').join('');
   const L = (n, href, text) => '<a href="' + esc(href) + '" target="_blank" rel="noopener">' + icon(n) + '<span>' + esc(text) + '</span></a>';
   const links = [['Instagram', 'instagram'], ['YouTube', 'youtube'], ['TikTok', 'tiktok'], ['Bandcamp', 'bandcamp'], ['Telegram', 'telegram_channel'], ['Facebook', 'facebook']]
