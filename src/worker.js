@@ -612,7 +612,9 @@ async function renderSite(env, override, lang, origin, preview) {
   const top = String(c.brand.header_social || '') === '1' ? social : [];
   v['header.social'] = top.length ? '<div class="hsoc">' + top.map((x) => x.replace('<span>', '<span hidden>').replace('<a ', '<a aria-label="' + esc((x.match(/<span>([^<]*)<\/span>/) || [])[1] || '') + '" ')).join('') + '</div>' : '';
   v['nav.social'] = top.length ? '<div class="nsoc">' + top.join('') + '</div>' : '';
-  v['booking.direct'] = direct.length || social.length ? '<div class="direct">' + (plain(c.booking.write_us) ? '<p>' + rt(c.booking.write_us) + '</p>' : '') + '<div class="links">' + direct.concat(social).join('') + '</div></div>' : '';
+  // у формы букинга — только прямая связь; соцсети — по желанию (настройка в админке)
+  const bookLinks = String(c.booking.with_social || '') === '1' ? direct.concat(social) : direct;
+  v['booking.direct'] = bookLinks.length ? '<div class="direct">' + (plain(c.booking.write_us) ? '<p>' + rt(c.booking.write_us) + '</p>' : '') + '<div class="links">' + bookLinks.join('') + '</div></div>' : '';
   v['footer.links'] = social.length ? '<div class="links">' + social.join('') + '</div>' : '';
 
   // разметка для поисковиков

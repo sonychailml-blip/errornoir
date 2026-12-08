@@ -163,6 +163,7 @@ export const DEFAULT_CONTENT = {
     err_fill: 'Please fill in your name and contact.', err_fill_ru: 'Заполните имя и контакт.',
     err_send: 'Could not send. Please write to us directly.', err_send_ru: 'Не получилось отправить. Напишите нам напрямую.',
     write_us: 'Or write directly:', write_us_ru: 'Или напишите напрямую:',
+    with_social: '',
   },
 
   contacts: {
