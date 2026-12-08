@@ -422,6 +422,11 @@ a.rel:hover .cv{transform:translateY(-4px) rotate(-1deg)}
 .vt i{position:absolute;left:12px;top:10px;z-index:1;width:34px;height:34px;border-radius:50%;background:var(--red);display:grid;place-items:center}
 .vt i svg{width:13px;fill:var(--paper-hi);margin-left:2px}
 .screen video{position:absolute;inset:0;width:100%;height:100%;background:#000}
+.screen .leader{z-index:2}
+.screen.has .leader{background:rgba(10,7,6,.35)}
+.screen .go{z-index:2;display:inline-flex;align-items:center;gap:10px;color:var(--paper-hi);font-size:clamp(13px,1.1vw,16px);left:clamp(14px,2vw,26px);bottom:clamp(12px,1.8vw,24px);letter-spacing:.14em;text-transform:uppercase}
+.screen .go svg{width:12px;height:12px;fill:var(--red-hi)}
+.screen:hover .leader{border-color:var(--paper-hi)}
 .screen .pv,.vt .pv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;background:#0e0a09}
 .vt i,.vt b{z-index:2}.vt::after{z-index:1}
 .mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:clamp(20px,3vw,36px)}
@@ -556,7 +561,7 @@ document.querySelectorAll('[data-deck]').forEach(w=>{const d=w.querySelector('.d
 
 const sc=document.getElementById('scene'),still=matchMedia('(prefers-reduced-motion: reduce)').matches;
 if(!still){setInterval(()=>{sc.classList.add('err');setTimeout(()=>sc.classList.remove('err'),420);},9000);
-const c=document.getElementById('cnt');if(c){let n=3;setInterval(()=>{n=n>1?n-1:3;c.textContent=n;},1000);}}
+{let n=3;setInterval(()=>{n=n>1?n-1:3;document.querySelectorAll('.screen .leader b').forEach(x=>x.textContent=n);},1000);}}
 const tp=document.querySelector('.top'),bu=tp.querySelector('.burger');bu.addEventListener('click',()=>{const o=tp.classList.toggle('open');bu.setAttribute('aria-expanded',o);});tp.querySelectorAll('.nav a').forEach(a=>a.addEventListener('click',()=>tp.classList.remove('open')));
 document.querySelectorAll('.nav-more>button').forEach(b=>{b.addEventListener('click',e=>{e.stopPropagation();const o=b.parentNode.classList.toggle('open');b.setAttribute('aria-expanded',o);});});
 document.addEventListener('click',()=>document.querySelectorAll('.nav-more.open').forEach(x=>x.classList.remove('open')));

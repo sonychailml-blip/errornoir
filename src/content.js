@@ -76,6 +76,7 @@ export const DEFAULT_CONTENT = {
     youtube: '', poster: '',
     soon: 'The video is coming soon', soon_ru: 'Клип скоро появится',
     more: 'More videos', more_ru: 'Ещё видео',
+    play: 'Play the video', play_ru: 'Смотреть',
   },
   // Клипы и видео: первый — большой экран, остальные — превью под ним
   videos: [
