@@ -271,6 +271,9 @@ export const DEFAULT_CONTENT = {
     email: '', phone: '+995 568 533 526',
     instagram: 'https://www.instagram.com/error_noir', youtube: 'https://www.youtube.com/@ErrorNoir', facebook: '', tiktok: 'https://www.tiktok.com/@error.noir', bandcamp: 'https://errornoir.bandcamp.com',
     telegram_channel: 'https://t.me/errornoir', telegram: 'holymollymo', whatsapp: '+995 568 533 526',
+    // страницы группы на стриминговых сервисах (артист, а не отдельная песня) — в пресс-ките
+    spotify: 'https://open.spotify.com/artist/565jGOF76qoKSt0izqHL21', apple_music: 'https://music.apple.com/us/artist/error-noir/1790461863',
+    deezer: 'https://www.deezer.com/artist/298437541', tidal: 'https://tidal.com/artist/53279559', youtube_music: '', amazon_music: '',
     city: 'Tbilisi · Batumi, Georgia', city_ru: 'Тбилиси · Батуми, Грузия',
   },
   contacts_extra: [],

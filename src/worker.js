@@ -408,7 +408,9 @@ async function renderPressKit(env, lang, origin) {
   const L = (n, href, text) => '<a href="' + esc(href) + '" target="_blank" rel="noopener">' + icon(n) + '<span>' + esc(text) + '</span></a>';
   const links = [['Instagram', 'instagram'], ['YouTube', 'youtube'], ['TikTok', 'tiktok'], ['Bandcamp', 'bandcamp'], ['Telegram', 'telegram_channel'], ['Facebook', 'facebook']]
     .filter((x) => safeUrl(k[x[1]])).map((x) => L(x[0], safeUrl(k[x[1]]), x[1] === 'telegram_channel' ? t.tg_channel : x[0]));
-  links.push(L('Link', origin + (lang === 'ru' ? '/ru/listen' : '/listen'), plain(c.stream.all_label).replace(/[↗→]/g, '').trim() || 'Music'));
+  // страницы группы на стриминговых сервисах
+  for (const [n, key] of [['Spotify', 'spotify'], ['Apple Music', 'apple_music'], ['YouTube Music', 'youtube_music'], ['Deezer', 'deezer'], ['Tidal', 'tidal'], ['Amazon Music', 'amazon_music']])
+    if (safeUrl(k[key])) links.push(L('Music', safeUrl(k[key]), n));
   const contact = [];
   if (plain(k.email)) contact.push(L('Email', 'mailto:' + plain(k.email), plain(k.email)));
   if (tgLink(k.telegram)) contact.push(L('Telegram', tgLink(k.telegram), /^\+?[\d\s()-]{8,}$/.test(plain(k.telegram)) ? 'Telegram' : '@' + plain(k.telegram).replace(/^@/, '')));
@@ -458,6 +460,7 @@ const ICONS = {
   Email: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 6 8.5 7 8.5-7"/>',
   Phone: '<path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z"/>',
   Bandcamp: '<path d="M2.5 17.5h12.5l6.5-11H9z"/>',
+  Music: '<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',
   Link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
 };
 function tgLink(v) {
