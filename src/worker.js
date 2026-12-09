@@ -128,14 +128,22 @@ function normMenu(c) {
     for (const key of ['slug', 'links']) if (r[key] == null) r[key] = d[key];
     if (d.slug && (!r.url || /bandcamp\.com\/track\//.test(r.url))) r.url = d.url;
   }
-  // Infinity — это EP из двух треков (Infinity и Time): старый «сингл» Infinity и отдельная карточка Time сводятся в один релиз
-  const inf = (c.releases || []).find((r) => String(r.title).trim().toLowerCase() === 'infinity');
+  // Infinity — это EP из двух треков (Infinity и Time). Старый «сингл» Infinity становится EP,
+  // а сами треки — скрытыми релизами (без карточки, только своя страница площадок)
+  const inf = (c.releases || []).find((r) => String(r.title).trim().toLowerCase() === 'infinity' && r.hide !== '1');
   if (inf && /single|сингл/i.test(String(inf.type) + ' ' + String(inf.type_ru || ''))) {
-    const d = DEFAULT_CONTENT.releases.find((x) => x.title === 'Infinity');
-    inf.type = 'EP'; inf.type_ru = 'EP';
-    if (!String(inf.tracks || '').trim()) inf.tracks = d.tracks;
-    if (!String(inf.links || '').trim() || /open\.spotify\.com\/track\/1TTzGQjght4MofsX9wP0Kk/.test(inf.links)) inf.links = d.links;
-    c.releases = c.releases.filter((r) => String(r.title).trim().toLowerCase() !== 'time');
+    const D = (slug) => DEFAULT_CONTENT.releases.find((x) => x.slug === slug);
+    const oldLinks = String(inf.links || '');
+    Object.assign(inf, { type: 'EP', type_ru: 'EP' });
+    if (!String(inf.tracks || '').trim()) inf.tracks = D('infinity').tracks;
+    const hadTrack = !oldLinks.trim() || /open\.spotify\.com\/track\//.test(oldLinks);
+    if (hadTrack) inf.links = D('infinity').links;
+    if (!c.releases.some((r) => r.slug === 'infinity-track')) {
+      c.releases.push(Object.assign({}, D('infinity-track'), { cover: inf.cover || D('infinity-track').cover }, hadTrack && oldLinks.trim() ? { links: oldLinks } : {}));
+    }
+    const tm = c.releases.find((r) => String(r.title).trim().toLowerCase() === 'time');
+    if (tm) Object.assign(tm, { hide: '1', type: 'Track', type_ru: 'Трек' });
+    else c.releases.push(Object.assign({}, D('time')));
   }
   // афиши: если дата сохранена без года, а в образце та же дата с годом — дописываем год
   for (const x of c.past || []) {
@@ -357,16 +365,20 @@ function parseLinks(text) {
 }
 
 // Страница «Все площадки»: обложка сингла и ссылки на песню на всех площадках.
-// треки релиза через точку (если их больше одного)
-function trkList(r) {
-  const t = String(r.tracks || '').split(/\n/).map((x) => plain(x)).filter(Boolean);
-  return t.length > 1 ? t.join(' · ') : '';
+// треки релиза: строка «Название | адрес страницы трека» (адрес необязателен)
+function parseTracks(r) {
+  return String(r.tracks || '').split(/\n/).map((x) => x.split('|')).map(([n, sl]) => ({ name: plain(n || ''), slug: String(sl || '').trim().toLowerCase() })).filter((t) => t.name);
 }
-
-// «EP · Infinity · Time» — тип и треки релиза одной строкой
-function trackLine(r) {
-  const t = String(r.tracks || '').split(/\n/).map((x) => plain(x)).filter(Boolean);
-  return t.length > 1 ? [plain(r.type)].concat(t).filter(Boolean).join(' · ') : '';
+// треки через точку; у кого есть своя страница — ссылкой
+function trkHtml(r, lang) {
+  const t = parseTracks(r);
+  if (t.length < 2) return '';
+  return t.map((x) => x.slug ? '<a href="' + esc(langUrl('/listen/' + x.slug, lang)) + '">' + esc(x.name) + '</a>' : esc(x.name)).join(' · ');
+}
+// для пресс-кита — просто текстом
+function trkList(r) {
+  const t = parseTracks(r);
+  return t.length > 1 ? t.map((x) => x.name).join(' · ') : '';
 }
 
 async function renderListen(env, lang, origin, slug) {
@@ -381,11 +393,17 @@ async function renderListen(env, lang, origin, slug) {
     if (!r) {
       // старая страница трека, который теперь входит в EP (например /listen/time → /listen/infinity)
       const sl = (t) => String(t).trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-      const host = c.releases.find((x) => plain(x.slug) && String(x.tracks || '').split(/\n/).some((t) => sl(t) === slug));
+      const host = c.releases.find((x) => plain(x.slug) && parseTracks(x).some((t) => sl(t.name) === slug));
       if (host) return Response.redirect(origin + (lang === 'ru' ? '/ru' : '') + '/listen/' + sl(host.slug), 301);
       return new Response('Not found', { status: 404 });
     }
-    tracks = trackLine(r);
+    const tl = trkHtml(r, lang);
+    if (tl) tracks = esc(plain(r.type)) + (plain(r.type) ? ' · ' : '') + tl;
+    else {
+      // страница трека: ссылка на EP или альбом, в который он входит
+      const host = c.releases.find((x) => x !== r && plain(x.slug) && parseTracks(x).some((t) => t.slug === slug));
+      if (host) tracks = '<a href="' + esc(langUrl('/listen/' + String(host.slug).trim().toLowerCase(), lang)) + '">' + esc([plain(host.type), plain(host.title)].filter(Boolean).join(' ')) + ' →</a>';
+    }
     plats = parseLinks(r.links);
     cover = safeUrl(r.cover) || cover;
     song = plain(r.title);
@@ -396,7 +414,7 @@ async function renderListen(env, lang, origin, slug) {
     url: esc(origin + (lang === 'ru' ? '/ru' : '') + '/listen' + (slug ? '/' + slug : '')), image: esc(cover.startsWith('/') ? origin + cover : cover),
     favicon: esc(safeUrl(c.brand.favicon) || '/media/logo-sm.webp'), logo: esc(safeUrl(c.brand.logo_footer) || safeUrl(c.brand.logo) || '/media/logo-sm.webp'),
     cover: esc(cover), cover_alt: esc(song + ' — ' + UI[lang].cover_alt), tag: rt(st.page_tag), song: esc(song),
-    tracks: tracks ? '<p class="trk">' + esc(tracks) + '</p>' : '',
+    tracks: tracks ? '<p class="trk">' + tracks + '</p>' : '',
     links: plats.map((p) => '<li><a href="' + esc(safeUrl(p.url)) + '" target="_blank" rel="noopener">' + PLAY + '<b>' + esc(plain(p.name)) + '</b><i>' + esc(plain(st.page_btn) || 'Play') + '</i></a></li>').join(''),
   };
   const html = LISTEN.replace(/\{\{(\w+)\}\}/g, (_, k) => (v[k] != null ? v[k] : ''));
@@ -409,7 +427,7 @@ async function renderPressKit(env, lang, origin) {
   const p = c.presskit, k = c.contacts, t = UI[lang];
   const sec = (h, inner) => (inner ? '<section><h2>' + rt(h) + '</h2><div class="body">' + inner + '</div></section>' : '');
   const about = paras(p.about).replace('<p>', '<p class="lead">');
-  const disc = c.releases.filter((r) => plain(r.title)).map((r) => {
+  const disc = c.releases.filter((r) => plain(r.title) && r.hide !== '1').map((r) => {
     const u = langUrl(safeUrl(r.url), lang), tag = u ? 'a' : 'div';
     return '<' + tag + (u ? ' href="' + esc(u) + '"' + ext(u) : '') + '><div class="cv" style="background-image:' + cssUrl(r.cover) + '"></div><b>' + rt(r.title) + '</b><small>' + esc([r.type, r.year].map(plain).filter(Boolean).join(' · ')) + '</small>' + (trkList(r) ? '<small>' + esc(trkList(r)) + '</small>' : '') + '</' + tag + '>';
   }).join('');
@@ -540,7 +558,7 @@ async function renderSite(env, override, lang, origin, preview) {
   const reels = on('reels') ? c.reels.filter((r) => safeUrl(r.video) || safeUrl(r.poster)) : [];
   const cards = c.cards.filter((x) => safeUrl(x.img));
   const products = on('products') ? c.products.filter((x) => plain(x.name)) : [];
-  const releases = c.releases.filter((x) => plain(x.title));
+  const releases = c.releases.filter((x) => plain(x.title) && x.hide !== '1');
   const members = c.members.filter((x) => plain(x.name));
   const gallery = c.gallery.filter((x) => safeUrl(x.img));
   const press = c.press.filter((x) => plain(x.text));
@@ -671,10 +689,19 @@ async function renderSite(env, override, lang, origin, preview) {
   const head = (h, id, cls, inner) => '<section class="' + cls + ' band xs" id="' + id + '"><div class="in">' + (plain(h.tag) ? '<p class="mono">' + rt(h.tag) + '</p>' : '') +
     '<h2 class="h">' + rt(h.title) + (plain(h.accent) ? ' <em>' + rt(h.accent) + '</em>' : '') + '</h2>' + inner + '</div></section>';
   v['releases'] = show.releases ? head(c.releases_head, 'releases', 'rels', '<div class="rgrid">' + releases.map((r) => {
-    const u = langUrl(safeUrl(r.url), lang), tag = u ? 'a' : 'div';
+    const u = langUrl(safeUrl(r.url), lang);
     const meta = [r.type, r.year].map(plain).filter(Boolean).join(' · ');
+    const tl = trkHtml(r, lang);
+    if (tl) {
+      // у EP/альбома ссылки на треки внутри карточки — поэтому карточка не одна большая ссылка
+      const A = (inner) => (u ? '<a href="' + esc(u) + '"' + ext(u) + '>' + inner + '</a>' : inner);
+      return '<div class="rel ep">' + A('<div class="cv" style="background-image:' + cssUrl(r.cover) + '"></div><b>' + rt(r.title) + '</b>') +
+        (meta ? '<small>' + esc(meta) + '</small>' : '') + '<small class="trk">' + tl + '</small>' +
+        (u && plain(c.releases_head.listen) ? A('<span>' + esc(plain(c.releases_head.listen)) + ' →</span>') : '') + '</div>';
+    }
+    const tag = u ? 'a' : 'div';
     return '<' + tag + ' class="rel"' + (u ? ' href="' + esc(u) + '"' + ext(u) : '') + '><div class="cv" style="background-image:' + cssUrl(r.cover) + '"></div><b>' + rt(r.title) + '</b>' +
-      (meta ? '<small>' + esc(meta) + '</small>' : '') + (trkList(r) ? '<small class="trk">' + esc(trkList(r)) + '</small>' : '') + (u && plain(c.releases_head.listen) ? '<span>' + esc(plain(c.releases_head.listen)) + ' →</span>' : '') + '</' + tag + '>';
+      (meta ? '<small>' + esc(meta) + '</small>' : '') + (u && plain(c.releases_head.listen) ? '<span>' + esc(plain(c.releases_head.listen)) + ' →</span>' : '') + '</' + tag + '>';
   }).join('') + '</div>') : '';
 
   // участники
