@@ -128,6 +128,15 @@ function normMenu(c) {
     for (const key of ['slug', 'links']) if (r[key] == null) r[key] = d[key];
     if (d.slug && (!r.url || /bandcamp\.com\/track\//.test(r.url))) r.url = d.url;
   }
+  // Infinity — это EP из двух треков (Infinity и Time): старый «сингл» Infinity и отдельная карточка Time сводятся в один релиз
+  const inf = (c.releases || []).find((r) => String(r.title).trim().toLowerCase() === 'infinity');
+  if (inf && /single|сингл/i.test(String(inf.type) + ' ' + String(inf.type_ru || ''))) {
+    const d = DEFAULT_CONTENT.releases.find((x) => x.title === 'Infinity');
+    inf.type = 'EP'; inf.type_ru = 'EP';
+    if (!String(inf.tracks || '').trim()) inf.tracks = d.tracks;
+    if (!String(inf.links || '').trim() || /open\.spotify\.com\/track\/1TTzGQjght4MofsX9wP0Kk/.test(inf.links)) inf.links = d.links;
+    c.releases = c.releases.filter((r) => String(r.title).trim().toLowerCase() !== 'time');
+  }
   // афиши: если дата сохранена без года, а в образце та же дата с годом — дописываем год
   for (const x of c.past || []) {
     const d = DEFAULT_CONTENT.past.find((y) => y.img === x.img);
@@ -348,15 +357,35 @@ function parseLinks(text) {
 }
 
 // Страница «Все площадки»: обложка сингла и ссылки на песню на всех площадках.
+// треки релиза через точку (если их больше одного)
+function trkList(r) {
+  const t = String(r.tracks || '').split(/\n/).map((x) => plain(x)).filter(Boolean);
+  return t.length > 1 ? t.join(' · ') : '';
+}
+
+// «EP · Infinity · Time» — тип и треки релиза одной строкой
+function trackLine(r) {
+  const t = String(r.tracks || '').split(/\n/).map((x) => plain(x)).filter(Boolean);
+  return t.length > 1 ? [plain(r.type)].concat(t).filter(Boolean).join(' · ') : '';
+}
+
 async function renderListen(env, lang, origin, slug) {
   const c = localize(await getContent(env), lang);
   const s = c.single, st = c.stream;
   let plats = c.platforms.filter((p) => plain(p.name) && safeUrl(p.url));
   let cover = safeUrl(s.cover) || '/media/witch-cover.webp';
   let song = plain(s.title) || 'Witch';
+  let tracks = '';
   if (slug) {
     const r = c.releases.find((x) => String(x.slug || '').trim().toLowerCase() === slug);
-    if (!r) return new Response('Not found', { status: 404 });
+    if (!r) {
+      // старая страница трека, который теперь входит в EP (например /listen/time → /listen/infinity)
+      const sl = (t) => String(t).trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+      const host = c.releases.find((x) => plain(x.slug) && String(x.tracks || '').split(/\n/).some((t) => sl(t) === slug));
+      if (host) return Response.redirect(origin + (lang === 'ru' ? '/ru' : '') + '/listen/' + sl(host.slug), 301);
+      return new Response('Not found', { status: 404 });
+    }
+    tracks = trackLine(r);
     plats = parseLinks(r.links);
     cover = safeUrl(r.cover) || cover;
     song = plain(r.title);
@@ -367,6 +396,7 @@ async function renderListen(env, lang, origin, slug) {
     url: esc(origin + (lang === 'ru' ? '/ru' : '') + '/listen' + (slug ? '/' + slug : '')), image: esc(cover.startsWith('/') ? origin + cover : cover),
     favicon: esc(safeUrl(c.brand.favicon) || '/media/logo-sm.webp'), logo: esc(safeUrl(c.brand.logo_footer) || safeUrl(c.brand.logo) || '/media/logo-sm.webp'),
     cover: esc(cover), cover_alt: esc(song + ' — ' + UI[lang].cover_alt), tag: rt(st.page_tag), song: esc(song),
+    tracks: tracks ? '<p class="trk">' + esc(tracks) + '</p>' : '',
     links: plats.map((p) => '<li><a href="' + esc(safeUrl(p.url)) + '" target="_blank" rel="noopener">' + PLAY + '<b>' + esc(plain(p.name)) + '</b><i>' + esc(plain(st.page_btn) || 'Play') + '</i></a></li>').join(''),
   };
   const html = LISTEN.replace(/\{\{(\w+)\}\}/g, (_, k) => (v[k] != null ? v[k] : ''));
@@ -381,7 +411,7 @@ async function renderPressKit(env, lang, origin) {
   const about = paras(p.about).replace('<p>', '<p class="lead">');
   const disc = c.releases.filter((r) => plain(r.title)).map((r) => {
     const u = langUrl(safeUrl(r.url), lang), tag = u ? 'a' : 'div';
-    return '<' + tag + (u ? ' href="' + esc(u) + '"' + ext(u) : '') + '><div class="cv" style="background-image:' + cssUrl(r.cover) + '"></div><b>' + rt(r.title) + '</b><small>' + esc([r.type, r.year].map(plain).filter(Boolean).join(' · ')) + '</small></' + tag + '>';
+    return '<' + tag + (u ? ' href="' + esc(u) + '"' + ext(u) : '') + '><div class="cv" style="background-image:' + cssUrl(r.cover) + '"></div><b>' + rt(r.title) + '</b><small>' + esc([r.type, r.year].map(plain).filter(Boolean).join(' · ')) + '</small>' + (trkList(r) ? '<small>' + esc(trkList(r)) + '</small>' : '') + '</' + tag + '>';
   }).join('');
   const press = c.press.filter((q) => plain(q.text)).map((q) => {
     const u = safeUrl(q.url);
@@ -644,7 +674,7 @@ async function renderSite(env, override, lang, origin, preview) {
     const u = langUrl(safeUrl(r.url), lang), tag = u ? 'a' : 'div';
     const meta = [r.type, r.year].map(plain).filter(Boolean).join(' · ');
     return '<' + tag + ' class="rel"' + (u ? ' href="' + esc(u) + '"' + ext(u) : '') + '><div class="cv" style="background-image:' + cssUrl(r.cover) + '"></div><b>' + rt(r.title) + '</b>' +
-      (meta ? '<small>' + esc(meta) + '</small>' : '') + (u && plain(c.releases_head.listen) ? '<span>' + esc(plain(c.releases_head.listen)) + ' →</span>' : '') + '</' + tag + '>';
+      (meta ? '<small>' + esc(meta) + '</small>' : '') + (trkList(r) ? '<small class="trk">' + esc(trkList(r)) + '</small>' : '') + (u && plain(c.releases_head.listen) ? '<span>' + esc(plain(c.releases_head.listen)) + ' →</span>' : '') + '</' + tag + '>';
   }).join('') + '</div>') : '';
 
   // участники
