@@ -763,7 +763,10 @@ async function renderSite(env, override, lang, origin, preview) {
       const tk = safeUrl(g.tickets_url);
       const where = [g.city, g.venue].map(plain).filter(Boolean);
       const sub = [where.length > 1 ? where.slice(1).join(', ') : '', g.time, g.note].map(plain).filter(Boolean).join(' · ');
-      return '<li><time>' + esc(day(g.date)) + '</time><span class="gw">' + esc(where[0] || '') + (sub ? '<i>' + esc(sub) + '</i>' : '') + '</span>' +
+      const pp = safeUrl(g.poster);
+      const alt = esc(['Error Noir', day(g.date), where.join(', ')].filter(Boolean).join(' · '));
+      const anyP = gigs.slice(0, 12).some((x) => safeUrl(x.poster));
+      return '<li' + (anyP ? ' class="hp"' : '') + '>' + (pp ? '<button type="button" class="gp" data-card="' + esc(pp) + '" aria-label="' + alt + '"><img src="' + esc(pp) + '" alt="' + alt + '" loading="lazy"></button>' : (anyP ? '<span class="gp0"></span>' : '')) + '<time>' + esc(day(g.date)) + '</time><span class="gw">' + esc(where[0] || '') + (sub ? '<i>' + esc(sub) + '</i>' : '') + '</span>' +
         (tk ? '<a class="gtk" href="' + esc(tk) + '"' + ext(tk) + '>' + esc(plain(g.tickets_label) || plain(c.live.tickets)) + '</a>' : '') + '</li>';
     }).join('')
     : [[c.live.empty_title, c.live.empty_text], [c.live.ask_title, c.live.ask_text]].filter((x) => plain(x[0]))
@@ -772,6 +775,16 @@ async function renderSite(env, override, lang, origin, preview) {
   // афиши прошедших концертов: стена под блоком «На сцене»; сначала видно `show` штук, остальные — по кнопке
   const ph = c.past_head;
   let posters = on('past') ? c.past.filter((x) => safeUrl(x.img)) : [];
+  // прошедшие концерты с афишей сами попадают на стену (если такой афиши там ещё нет)
+  if (on('past')) {
+    const have = new Set(posters.map((x) => safeUrl(x.img)));
+    for (const g of gigsAll) {
+      const pp = safeUrl(g.poster);
+      if (!pp || g.date >= today || have.has(pp)) continue;
+      const [y, m, d] = g.date.split('-');
+      posters.push({ img: pp, date: d + '.' + m + '.' + y, title: plain(g.note), place: [g.venue, g.city].map(plain).filter(Boolean).join(', '), url: '' });
+    }
+  }
   // по дате: новые сверху; афиши без года — в конце, в порядке списка
   if (ph.sort !== 'manual') {
     const key = (d) => { const m = [...String(d || '').matchAll(/(\d{1,2})\.(\d{1,2})\.(\d{4})/g)].pop(); return m ? m[3] + m[2].padStart(2, '0') + m[1].padStart(2, '0') : ''; };
