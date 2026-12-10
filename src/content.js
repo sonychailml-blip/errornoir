@@ -118,7 +118,7 @@ export const DEFAULT_CONTENT = {
   members: [],
 
   // Фотогалерея
-  gallery_head: { title: 'Photo', title_ru: 'Фото', accent: 'gallery', accent_ru: 'галерея' },
+  gallery_head: { title: 'Photo', title_ru: 'Фото', accent: 'gallery', accent_ru: 'галерея', show: '12', more: 'Show all photos', more_ru: 'Показать все фото', less: 'Show less', less_ru: 'Свернуть', credit_label: 'Photo:', credit_label_ru: 'Фото:', max: 'Full quality', max_ru: 'Макс. качество', orig: 'Original', orig_ru: 'Оригинал', orig_all: '', orig_all_label: 'All photos in full resolution', orig_all_label_ru: 'Все фото в оригинале' },
   gallery: [],
 
   // Отзывы и пресса
@@ -244,7 +244,7 @@ export const DEFAULT_CONTENT = {
     photos_note: 'Click a photo to open it in full size.', photos_note_ru: 'Нажмите на фото, чтобы открыть его в полном размере.',
     photos_fallback: '1',
     credit_label: 'Photo:', credit_label_ru: 'Фото:',
-    download: 'Download original', download_ru: 'Скачать оригинал',
+    download: 'Download original', download_ru: 'Скачать оригинал', orig_all: '', orig_all_label: '', orig_all_label_ru: '',
     h_links: 'Official links', h_links_ru: 'Официальные ссылки',
     h_contact: 'Contact', h_contact_ru: 'Связь',
     back: '← errornoir site', back_ru: '← на сайт',

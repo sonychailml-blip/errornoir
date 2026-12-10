@@ -235,7 +235,7 @@ async function adminApi(request, env, route, origin) {
     const type = request.headers.get('content-type') || '';
     if (!IMAGE_TYPES[type]) return json({ error: 'Нужна картинка JPG, PNG, WebP или SVG' }, 415);
     const buf = await request.arrayBuffer();
-    if (buf.byteLength > 5 * 1024 * 1024) return json({ error: 'Фото больше 5 МБ' }, 413);
+    if (buf.byteLength > 15 * 1024 * 1024) return json({ error: 'Фото больше 15 МБ' }, 413);
     const id = newId() + '.' + IMAGE_TYPES[type];
     await env.DB.put('img:' + id, buf, { metadata: { type } });
     return json({ url: '/img/' + id });
@@ -449,11 +449,12 @@ async function renderPressKit(env, lang, origin) {
     ? own.map((x) => {
       const img = safeUrl(x.img), orig = safeUrl(x.orig);
       const meta = [plain(x.caption) ? rt(x.caption) : '', plain(x.credit) ? esc(plain(p.credit_label) ? plain(p.credit_label) + ' ' : '') + rt(x.credit) : ''].filter(Boolean).join(' · ');
-      return '<figure><a href="' + esc(img) + '" target="_blank" rel="noopener" aria-label="' + esc(plain(x.caption) || 'Error Noir') + '"><img src="' + esc(img) + '" alt="' + esc(plain(x.caption) || 'Error Noir') + '" loading="lazy"></a>' +
+      return '<figure><a href="' + esc(safeUrl(x.max) || img) + '" target="_blank" rel="noopener" aria-label="' + esc(plain(x.caption) || 'Error Noir') + '"><img src="' + esc(safeUrl(x.thumb) || img) + '" alt="' + esc(plain(x.caption) || 'Error Noir') + '" loading="lazy"></a>' +
         (meta || orig ? '<figcaption>' + meta + (orig && plain(p.download) ? '<a class="dl" href="' + esc(orig) + '" download>' + esc(plain(p.download)) + ' ↓</a>' : '') + '</figcaption>' : '') + '</figure>';
     }).join('')
     : (p.photos_fallback === '' ? [] : [c.hero.photo_wide, c.hero.photo_tall, c.band.photo]).map(safeUrl).filter(Boolean)
       .filter((x, i, a) => a.indexOf(x) === i).map((x) => '<figure><a href="' + esc(x) + '" target="_blank" rel="noopener" aria-label="Error Noir"><img src="' + esc(x) + '" alt="Error Noir" loading="lazy"></a></figure>').join('');
+  const pkAll = safeUrl(p.orig_all) || safeUrl((c.gallery_head || {}).orig_all);
   const L = (n, href, text) => '<a href="' + esc(href) + '" target="_blank" rel="noopener">' + icon(n) + '<span>' + esc(text) + '</span></a>';
   const links = [['Instagram', 'instagram'], ['YouTube', 'youtube'], ['TikTok', 'tiktok'], ['Bandcamp', 'bandcamp'], ['Telegram', 'telegram_channel'], ['Facebook', 'facebook']]
     .filter((x) => safeUrl(k[x[1]])).map((x) => L(x[0], safeUrl(k[x[1]]), x[1] === 'telegram_channel' ? t.tg_channel : x[0]));
@@ -472,7 +473,7 @@ async function renderPressKit(env, lang, origin) {
     sec(p.h_press, press),
     sec(p.h_live, (live ? '<ul class="live">' + live + '</ul>' : '') + (posters ? '<div class="posters">' + posters + '</div>' : '') +
       (plain(p.posters_link) && c.visible.past === '1' && c.past.some((x) => safeUrl(x.img)) ? '<p class="more"><a href="' + (lang === 'ru' ? '/ru' : '/') + '#live">' + esc(plain(p.posters_link)) + '</a></p>' : '')),
-    sec(p.h_photos, photos ? '<div class="photos">' + photos + '</div>' + (plain(p.photos_note) ? '<small>' + rt(p.photos_note) + '</small>' : '') : ''),
+    sec(p.h_photos, photos ? '<div class="photos">' + photos + '</div>' + (plain(p.photos_note) ? '<small>' + rt(p.photos_note) + '</small>' : '') + (pkAll && plain(p.orig_all_label || (c.gallery_head || {}).orig_all_label) ? '<p class="more"><a href="' + esc(pkAll) + '" target="_blank" rel="noopener">' + esc(plain(p.orig_all_label || (c.gallery_head || {}).orig_all_label)) + ' ↗</a></p>' : '') : ''),
     sec(p.h_links, links.length ? '<div class="links">' + links.join('') + '</div>' : ''),
     sec(p.h_contact, contact.length ? '<div class="links">' + contact.join('') + '</div>' : ''),
   ].join('\n');
@@ -718,10 +719,20 @@ async function renderSite(env, override, lang, origin, preview) {
   }).join('') + '</div>') : '';
 
   // галерея
-  v['gallery'] = show.gallery ? head(c.gallery_head, 'gallery', 'galls', '<div class="gal">' + gallery.map((g, i) => {
-    const src = esc(safeUrl(g.img));
-    return '<button type="button" data-card="' + src + '"><img src="' + src + '" alt="' + esc(plain(g.caption) || 'Error Noir') + '"' + (i > 5 ? ' loading="lazy"' : '') + '>' + (plain(g.caption) ? '<small>' + rt(g.caption) + '</small>' : '') + '</button>';
-  }).join('') + '</div>') : '';
+  // галерея: превью в сетке, просмотр с листанием, «макс. качество» и оригинал по кнопке
+  const gh = c.gallery_head || {};
+  const gShow = Math.max(1, parseInt(plain(gh.show), 10) || 12);
+  const gCredit = (x) => plain(x.credit) ? (plain(gh.credit_label) ? plain(gh.credit_label) + ' ' : '') + plain(x.credit) : '';
+  const gAll = safeUrl(gh.orig_all);
+  v['gallery'] = show.gallery ? head(gh, 'gallery', 'galls', '<div class="gal' + (gallery.length > gShow ? '' : ' all') + '" data-maxl="' + esc(plain(gh.max) || 'Full quality') + '" data-origl="' + esc(plain(gh.orig) || 'Original') + '" data-prev="' + esc(t.prev) + '" data-next="' + esc(t.next) + '" data-close="' + esc(t.close) + '">' + gallery.map((g, i) => {
+    const img = safeUrl(g.img), th = safeUrl(g.thumb) || img, mx = safeUrl(g.max), og = safeUrl(g.orig);
+    const ar = Math.min(3, Math.max(0.4, parseFloat(g.ar) || 1.5));
+    const cap = [plain(g.caption), gCredit(g)].filter(Boolean).join(' · ');
+    return '<button type="button" class="gi' + (i >= gShow ? ' more' : '') + '" style="--ar:' + ar + '" data-src="' + esc(img) + '"' + (mx && mx !== img ? ' data-max="' + esc(mx) + '"' : '') + (og ? ' data-orig="' + esc(og) + '"' : '') + (cap ? ' data-cap="' + esc(cap) + '"' : '') + '>' +
+      '<img src="' + esc(th) + '" alt="' + esc(plain(g.caption) || 'Error Noir') + '"' + (i > 3 ? ' loading="lazy"' : '') + ' decoding="async"' + (parseFloat(g.ar) ? '' : ' data-ar') + '>' + (plain(g.caption) ? '<small>' + rt(g.caption) + '</small>' : '') + '</button>';
+  }).join('') + '</div>' +
+    (gallery.length > gShow && plain(gh.more) ? '<button type="button" class="tk wallmore" data-more="' + esc(plain(gh.more)) + '" data-less="' + esc(plain(gh.less) || '×') + '">' + esc(plain(gh.more)) + ' (' + gallery.length + ')</button>' : '') +
+    (gAll && plain(gh.orig_all_label) ? '<p class="galorig"><a href="' + esc(gAll) + '" target="_blank" rel="noopener">' + esc(plain(gh.orig_all_label)) + ' ↗</a></p>' : '')) : '';
 
   // отзывы и пресса
   v['press'] = show.press ? head(c.press_head, 'press', 'press', '<div class="qgrid">' + press.map((q) => {

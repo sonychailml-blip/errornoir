@@ -132,6 +132,22 @@ body.saving .pv-open{bottom:calc(80px + env(safe-area-inset-bottom))}
 .past{font-size:12px;font-weight:700;background:#EEE;border-radius:6px;padding:2px 7px;color:var(--muted)}
 @media (max-width:640px){.grid{grid-template-columns:1fr}.card{padding:16px}h2{font-size:22px}.order{grid-template-columns:1fr}}
 .media{display:flex;flex-direction:column;gap:10px}
+.up{border-color:var(--ink)}
+.up-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.up-head b{display:block;font-size:17px}
+.up-info{display:block;color:var(--muted);font-size:13.5px;margin-top:3px}
+.up-acts{display:flex;gap:8px;flex-wrap:wrap}
+.upbar{height:8px;background:var(--line);border-radius:99px;overflow:hidden}
+.upbar i{display:block;height:100%;width:0;background:var(--apricot);transition:width .3s}
+.upbar.sm{height:4px;margin:6px 0 4px}
+.up-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:12px;margin-top:16px;max-height:460px;overflow:auto;padding-right:4px}
+.up-th{aspect-ratio:1;border-radius:10px;background:#EEE center/cover no-repeat;border:1px solid var(--line);display:grid;place-items:center;color:var(--muted);font-size:11px;font-weight:700}
+.up-nm{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:6px}
+.up-it small{display:block;font-size:12px;line-height:1.3}
+.up-it.wait{opacity:.55}
+.up-it.ok .upbar i{background:var(--ok)}.up-it.ok small{color:var(--ok);font-weight:700}
+.up-it.err small{color:var(--danger)}.up-it.err .up-th{border-color:var(--danger)}
+.up-it.prep .up-th,.up-it.up .up-th{border-color:var(--apricot)}
 .media .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .media .row input[type=url]{flex:1;min-width:200px}
 .media audio{width:100%;max-width:420px;height:40px}
@@ -223,9 +239,9 @@ var SECTIONS=[
   blank:{photo:'',name:'',role:'',bio:'',instagram:'',link:'',link_label:''},
   parts:[{obj:'members_head',title:'Заголовок блока',fields:[['title','Заголовок'],['accent','Конец заголовка (красным)'],['more','Кнопка «Читать ещё»']]}]},
  {id:'gallery',title:'Галерея',list:'gallery',vis:'gallery',multi:1,hint:'Фотогалерея после блока «О группе». Фото открываются крупно по нажатию. Можно загрузить сразу несколько — кнопка ниже.',
-  item:function(x,i){return 'Фото '+(i+1)+(x.caption?' · '+x.caption:'');},
-  fields:[['img','Фото',IMG],['caption','Подпись',T,'Необязательно']],blank:{img:'',caption:''},
-  parts:[{obj:'gallery_head',title:'Заголовок блока',fields:[['title','Заголовок'],['accent','Конец заголовка (красным)']]}]},
+  item:function(x,i){return 'Фото '+(i+1)+(x.caption?' · '+x.caption:'')+(x.orig?' · есть оригинал':'');},
+  fields:[['img','Фото',IMG,'Сохраняется в трёх размерах: превью для сетки, просмотр и «макс. качество» (до 3840 px)',{triple:1}],['caption','Подпись',T,'Необязательно'],['credit','Автор фото',T,'Необязательно. Показывается в просмотре'],['orig','Оригинал',ORIG,'Ссылка на файл без сжатия (Google Drive и т. п.) или файл до 24 МБ. В просмотре появится кнопка «Оригинал»']],blank:{img:'',thumb:'',max:'',ar:'',caption:'',credit:'',orig:''},triple:1,
+  parts:[{obj:'gallery_head',title:'Заголовок и кнопки',fields:[['title','Заголовок'],['accent','Конец заголовка (красным)'],['show','Сколько фото видно сразу',T,'Остальные — под кнопкой «Показать все»',{shared:1}],['more','Кнопка «Показать все»'],['less','Кнопка «Свернуть»'],['credit_label','Перед автором фото',T,'Например: Фото:'],['max','Кнопка «Макс. качество»'],['orig','Кнопка «Оригинал»'],['orig_all','Все оригиналы — ссылка',U,'Папка Google Drive и т. п. Пусто — строки нет'],['orig_all_label','Все оригиналы — текст ссылки']]}]},
  {id:'live',title:'Концерты',list:'gigs',vis:'live',listTitle:'Концерты',hint:'Карточка-афиша в блоке «На сцене». Прошедшие концерты скрываются сами, удалять их не обязательно. Пока концертов нет, в карточке — «скоро» и «Ваш город?».',
   item:function(x){return (x.date?fmtDate(x.date)+' · ':'')+(x.city||'Новый концерт')+(x.venue?', '+x.venue:'');},
   fields:[['date','Дата',D],['time','Время',TM],['city','Город'],['venue','Площадка'],['address','Адрес',T,'Необязательно. Например: ул. Горгиладзе, 91. На сайте — ссылкой на карту'],['price','Вход',T,'Необязательно. Например: Вход свободный / Free entry / 20 GEL'],['note','Примечание',T,'Например: с группой …'],['tickets_url','Ссылка на кнопке',U,'Билеты, страница события, пост в Инстаграме. Пусто — кнопки нет'],['tickets_label','Текст кнопки',T,'Например: Билеты, Подробнее, Регистрация. Если пусто — общая подпись «Билеты» ниже'],['poster','Афиша',IMG,'Необязательно. Маленькая афиша рядом с датой, по нажатию — крупно. Когда концерт пройдёт, афиша сама появится на стене «Прошедшие концерты»',{tall:1}]],
@@ -265,11 +281,11 @@ var SECTIONS=[
   blank:{type:'email',value:'',label:''}},
  {id:'presskit',title:'Пресс-кит',obj:'presskit',hint:'Страница для организаторов и прессы: адрес /press-kit (русская — /ru/press-kit). На неё ведёт кнопка «Пресс-кит» в блоке концертов. Дискография берётся из вкладки «Релизы», цитаты — из «Отзывы и пресса», фото — только из списка «Фото для пресс-кита» ниже, галерея сайта сюда не попадает (пока список пуст — фото с первого экрана и «О группе»), ссылки и связь — из «Контактов». Пустой раздел на странице не показывается.',
   fields:[['tag','Подпись над названием группы'],['h_about','Заголовок: о группе'],['about','О группе',TA,'Пустая строка — новый абзац; первый абзац крупнее'],['h_sound','Заголовок: звучание'],['sound','Звучание (жанры)'],
-   ['h_live','Заголовок: концерты'],['live','Где выступали',TA,'Каждый концерт или фестиваль — с новой строки'],['posters','Сколько афиш показать',T,'Первые афиши из вкладки «Концерты». 0 — не показывать',{shared:1}],['posters_link','Ссылка на афиши на сайте',T,'Строка под списком концертов, ведёт к архиву афиш на главной. Пусто — не показывать'],['h_disco','Заголовок: дискография'],['h_press','Заголовок: пресса'],['h_photos','Заголовок: фото'],['photos_note','Подпись под фото'],['photos_fallback','Пока своих фото нет',SEL,'Галерея сайта в пресс-кит не попадает',{options:[['1','Показывать фото с первого экрана и «О группе»'],['','Не показывать раздел «Фото»']]}],['credit_label','Перед автором фото',T,'Например: Фото:'],['download','Кнопка «Скачать оригинал»'],['h_links','Заголовок: ссылки'],['h_contact','Заголовок: связь'],['back','Ссылка назад на сайт']],
-  list:'presskit_photos',listTitle:'Фото для пресс-кита',multi:1,
+   ['h_live','Заголовок: концерты'],['live','Где выступали',TA,'Каждый концерт или фестиваль — с новой строки'],['posters','Сколько афиш показать',T,'Первые афиши из вкладки «Концерты». 0 — не показывать',{shared:1}],['posters_link','Ссылка на афиши на сайте',T,'Строка под списком концертов, ведёт к архиву афиш на главной. Пусто — не показывать'],['h_disco','Заголовок: дискография'],['h_press','Заголовок: пресса'],['h_photos','Заголовок: фото'],['photos_note','Подпись под фото'],['photos_fallback','Пока своих фото нет',SEL,'Галерея сайта в пресс-кит не попадает',{options:[['1','Показывать фото с первого экрана и «О группе»'],['','Не показывать раздел «Фото»']]}],['credit_label','Перед автором фото',T,'Например: Фото:'],['download','Кнопка «Скачать оригинал»'],['orig_all','Все оригиналы — ссылка',U,'Папка Google Drive и т. п. Пусто — берётся ссылка из галереи'],['orig_all_label','Все оригиналы — текст ссылки'],['h_links','Заголовок: ссылки'],['h_contact','Заголовок: связь'],['back','Ссылка назад на сайт']],
+  list:'presskit_photos',listTitle:'Фото для пресс-кита',multi:1,triple:1,
   item:function(x,i){return 'Фото '+(i+1)+(x.caption?' · '+x.caption:'')+(x.orig?' · есть оригинал':'');},
-  listFields:function(){return [['img','Фото',IMG,'Показывается в пресс-ките'],['caption','Подпись',T,'Необязательно. Например: Live at Mechanica, 2026'],['credit','Автор фото',T,'Имя фотографа — организаторы указывают его на афишах'],['orig','Оригинал для скачивания',ORIG,'JPG, PNG, TIFF или ZIP до 24 МБ — без сжатия, для афиш и прессы. Если нет — кнопки «Скачать» не будет']];},
-  blank:{img:'',caption:'',credit:'',orig:''}},
+  listFields:function(){return [['img','Фото',IMG,'Показывается в пресс-ките. Сохраняется в трёх размерах: превью, просмотр и «макс. качество» (до 3840 px)',{triple:1}],['caption','Подпись',T,'Необязательно. Например: Live at Mechanica, 2026'],['credit','Автор фото',T,'Имя фотографа — организаторы указывают его на афишах'],['orig','Оригинал для скачивания',ORIG,'Ссылка на файл без сжатия (Google Drive и т. п.) или файл JPG, PNG, TIFF, ZIP до 24 МБ. Если нет — кнопки «Скачать» не будет']];},
+  blank:{img:'',thumb:'',max:'',ar:'',caption:'',credit:'',orig:''}},
  {id:'seo',title:'SEO и подвал',obj:'seo',hint:'Как сайт выглядит в Google и в превью ссылки в мессенджерах, и подпись внизу страницы.',
   fields:[['title','Заголовок вкладки и поиска',T,'До 60 знаков'],['desc','Описание для поиска',TA,'Около 150 знаков. Оформление здесь не работает'],['image','Картинка для превью ссылки',IMG,'1200×630. Если нет — фото первого экрана']],
   parts:[{obj:'footer',title:'Подвал',fields:[['note','Строка в подвале',T,'Например: Pre-order the deck now'],['link_label','Ссылка в строке: текст'],['url','Ссылка в строке',U],['copy','Текст после © и года']]}]},
@@ -287,7 +303,7 @@ var $=function(id){return document.getElementById(id);};
 function el(tag,attrs,kids){var e=document.createElement(tag);for(var k in attrs||{}){if(k==='text')e.textContent=attrs[k];else if(k.slice(0,2)==='on')e.addEventListener(k.slice(2),attrs[k]);else e.setAttribute(k,attrs[k]);}(kids||[]).forEach(function(c){if(c)e.appendChild(typeof c==='string'?document.createTextNode(c):c);});return e;}
 function toast(t){var x=$('toast');x.textContent=t;x.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(function(){x.classList.remove('on');},2600);}
 function setDirty(v){dirty=v;$('save').classList.toggle('on',v);document.body.classList.toggle('saving',v);if(v)schedulePreview();}
-addEventListener('beforeunload',function(e){if(dirty){e.preventDefault();e.returnValue='';}});
+addEventListener('beforeunload',function(e){if(dirty||(UP&&UP.running)){e.preventDefault();e.returnValue='';}});
 
 function api(path,opts){return fetch('/api/admin/'+path,Object.assign({credentials:'same-origin'},opts||{})).then(function(r){if(r.status===401){location.reload();throw new Error('Нужно войти заново');}return r.json().then(function(j){if(!r.ok)throw new Error(j.error||'Ошибка');return j;});});}
 
@@ -311,7 +327,7 @@ function field(obj,f){
   var lab=el('span',{text:label+(lang==='ru'&&!shared?' · RU':'')});
   if(lang==='ru'&&shared)lab.appendChild(el('i',{class:'shared',text:'общее для EN и RU'}));
   row.appendChild(lab);wrap.appendChild(row);
-  if(type===IMG){wrap.appendChild(imageField(obj,key,opt.tall));}
+  if(type===IMG){wrap.appendChild(imageField(obj,key,opt));}
   else if(type===AUD||type===VID||type===PDF||type===ORIG){wrap.appendChild(mediaField(obj,key,type,opt));}
   else if(type===SEL){
     var sel=el('select');(opt.options||[]).forEach(function(o){var op=el('option',{value:o[0],text:o[1]});if(obj[key]===o[0])op.selected=true;sel.appendChild(op);});
@@ -350,17 +366,26 @@ function fmtBar(inp,oneLine){
   return bar;
 }
 
-function imageField(obj,key,tall){
+function imageField(obj,key,opt){
+  opt=opt||{};var tall=opt.tall,triple=opt.triple;
   var box=el('div',{class:'img'+(tall?' tall':'')});
   var th=el('div',{class:'th'});
-  function paint(){if(obj[key]){th.style.backgroundImage='url("'+obj[key]+'")';th.textContent='';}else{th.style.backgroundImage='';th.textContent='нет фото';}}
+  function paint(){var u=(triple&&obj.thumb)||obj[key];if(u){th.style.backgroundImage='url("'+u+'")';th.textContent='';}else{th.style.backgroundImage='';th.textContent='нет фото';}}
   paint();
   var file=el('input',{type:'file',accept:'image/*'});
   var label='Загрузить фото';
   var up=el('label',{class:'btn line small'},[label,file]);
-  var rm=el('button',{type:'button',class:'del',text:'Убрать',onclick:function(e){e.preventDefault();obj[key]='';paint();setDirty(true);}});
+  var rm=el('button',{type:'button',class:'del',text:'Убрать',onclick:function(e){e.preventDefault();obj[key]='';if(triple){obj.thumb='';obj.max='';obj.ar='';}paint();setDirty(true);}});
   file.addEventListener('change',function(){
     var f=file.files[0];if(!f)return;
+    if(triple){
+      up.firstChild.textContent='Готовлю фото…';
+      makePhoto(f,true,{stage:function(t){up.firstChild.textContent=t==='up'?'Загружаю… 0%':'Готовлю фото…';},prog:function(k){up.firstChild.textContent='Загружаю… '+Math.round(k*100)+'%';}})
+        .then(function(r){obj[key]=r.img;obj.thumb=r.thumb;obj.max=r.max;obj.ar=r.ar;paint();setDirty(true);toast('Фото загружено — не забудьте сохранить');})
+        .catch(function(e){toast('Не получилось: '+e.message);})
+        .then(function(){up.firstChild.textContent=label;file.value='';});
+      return;
+    }
     up.firstChild.textContent='Загружаю…';
     var keepPng=f.type==='image/png';
     shrink(f,2400,keepPng?'image/png':'image/jpeg')
@@ -380,7 +405,7 @@ function mediaField(obj,key,type,opt){
   var curEl=el('div',{class:'cur'}), player=null;
   var row=el('div',{class:'row'});
   var urlInp=null;
-  if(type===VID){urlInp=el('input',{type:'url',placeholder:opt.ph||'Ссылка на YouTube Shorts, Instagram или TikTok'});urlInp.value=/^\/f\//.test(obj[key]||'')?'':(obj[key]||'');
+  if(type===VID||isOrig){urlInp=el('input',{type:'url',placeholder:isOrig?'Ссылка на оригинал':opt.ph||'Ссылка на YouTube Shorts, Instagram или TikTok'});urlInp.value=/^\/f\//.test(obj[key]||'')?'':(obj[key]||'');
     urlInp.addEventListener('input',function(){obj[key]=urlInp.value.trim();paint();setDirty(true);});row.appendChild(urlInp);}
   var file=el('input',{type:'file',accept:isOrig?'image/jpeg,image/png,image/tiff,.jpg,.jpeg,.png,.tif,.tiff,.zip,application/zip':isPdf?'application/pdf,.pdf':isAud?'audio/*,.mp3,.m4a':'video/mp4,video/webm,video/quicktime,.mp4,.mov,.webm'});
   var label=isOrig?'Загрузить оригинал':isPdf?'Загрузить PDF':isAud?'Загрузить звук':'Загрузить видео';
@@ -390,7 +415,7 @@ function mediaField(obj,key,type,opt){
   function paint(){
     var v=obj[key]||'';
     if(player){player.remove();player=null;}
-    if(isPdf){curEl.textContent='';curEl.appendChild(v?el('a',{href:v,target:'_blank',rel:'noopener',text:'Загруженный файл ↗'}):document.createTextNode('Файл не загружен'));return;}
+    if(isPdf){curEl.textContent='';curEl.appendChild(v?el('a',{href:v,target:'_blank',rel:'noopener',text:(/^\/f\//.test(v)?'Загруженный файл':'Ссылка')+' ↗'}):document.createTextNode(isOrig?'Оригинала нет':'Файл не загружен'));return;}
     if(!v){curEl.textContent=isAud?'Звук не загружен — кнопок проигрывания на сайте не будет':'Видео нет';}
     else if(/^\/(f|media)\//.test(v)){curEl.textContent=isAud?'Загруженный файл:':'Загруженный ролик:';player=el(isAud?'audio':'video',{src:v,controls:'',preload:'none'});if(!isAud){player.style.maxWidth='180px';player.style.borderRadius='8px';}box.insertBefore(player,row);}
     else curEl.textContent='Ссылка: откроется в новой вкладке';
@@ -429,6 +454,97 @@ function shrink(file,max,type){
   });
 }
 
+/* фото в трёх размерах: превью для сетки, просмотр, макс. качество */
+var SIZES=[['thumb',1000,.8,1100],['img',2400,.88,0],['max',3840,.92,2640]];
+function decodeImg(file){return new Promise(function(res,rej){var img=new Image(),url=URL.createObjectURL(file);img.onload=function(){res({img:img,url:url});};img.onerror=function(){URL.revokeObjectURL(url);rej(new Error('это не похоже на фото'));};img.src=url;});}
+function canvasBlob(img,max,q){return new Promise(function(res,rej){var w=img.naturalWidth,h=img.naturalHeight,k=Math.min(1,max/Math.max(w,h));var c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);var g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(img,0,0,c.width,c.height);c.toBlob(function(b){c.width=c.height=0;b?res(b):rej(new Error('не удалось обработать фото'));},'image/jpeg',q);});}
+function postImg(blob,onprog,xs){return new Promise(function(res,rej){var x=new XMLHttpRequest();if(xs)xs.push(x);x.open('POST','/api/admin/image');x.setRequestHeader('content-type','image/jpeg');x.withCredentials=true;
+  x.upload.onprogress=function(e){if(e.lengthComputable&&onprog)onprog(e.loaded);};
+  x.onload=function(){var j={};try{j=JSON.parse(x.responseText);}catch(e){}if(x.status===401){rej(new Error('вход истёк — обновите страницу и войдите'));return;}if(x.status>=200&&x.status<300&&j.url)res(j.url);else rej(new Error(j.error||'ошибка '+x.status));};
+  x.onerror=function(){rej(new Error('нет связи'));};x.onabort=function(){rej(new Error('остановлено'));};x.send(blob);});}
+/* triple: три размера; иначе одна версия до 2400 px. cb: stage('prep'|'up'), prog(доля), thumb(url) */
+function makePhoto(file,triple,cb,xs){
+  cb=cb||{};if(cb.stage)cb.stage('prep');
+  return decodeImg(file).then(function(d){
+    var long=Math.max(d.img.naturalWidth,d.img.naturalHeight),out={ar:(d.img.naturalWidth/d.img.naturalHeight).toFixed(3),thumb:'',max:''},blobs=[];
+    var sizes=triple?SIZES.filter(function(z){return long>z[3];}):[['img',2400,.88]];
+    return sizes.reduce(function(p,z){return p.then(function(){return canvasBlob(d.img,z[1],z[2]).then(function(b){blobs.push([z[0],b]);if(z[0]==='thumb'&&cb.thumb)cb.thumb(URL.createObjectURL(b));});});},Promise.resolve())
+      .then(function(){URL.revokeObjectURL(d.url);d.img.src='';
+        if(cb.thumb&&!out.thumb&&!blobs.some(function(b){return b[0]==='thumb';}))cb.thumb(URL.createObjectURL(blobs[0][1]));
+        var total=blobs.reduce(function(a,b){return a+b[1].size;},0),sent=0;if(cb.stage)cb.stage('up',total);
+        return blobs.reduce(function(p,b){return p.then(function(){return postImg(b[1],function(n){if(cb.prog)cb.prog((sent+n)/total);},xs).then(function(u){sent+=b[1].size;out[b[0]]=u;});});},Promise.resolve())
+          .then(function(){out.bytes=total;return out;});});
+  },function(e){throw e;});
+}
+
+/* загрузчик: очередь, миниатюры, общий прогресс, остановка и повтор */
+var UP=null;
+function fmtMB(n){return (n/1048576).toFixed(n<10485760?1:0).replace('.',',')+' МБ';}
+function fmtLeft(sec){if(!isFinite(sec)||sec<0)return '';if(sec<60)return 'меньше минуты';var m=Math.round(sec/60);return m<60?'≈ '+m+' мин':'≈ '+Math.floor(m/60)+' ч '+(m%60)+' мин';}
+function startUpload(files,arr,s){
+  var triple=!!s.triple, par=matchMedia('(pointer:coarse)').matches?1:2;
+  var u={arr:arr,s:s,running:true,stopped:false,xs:[],jobs:[],t0:Date.now()};
+  files.forEach(function(f,i){u.jobs.push({f:f,i:i,st:'wait',k:0,res:null,err:''});});
+  var bar=el('div',{class:'upbar'},[el('i')]);
+  var head=el('div',{class:'up-head'}),title=el('b'),info=el('span',{class:'up-info'});
+  var stop=el('button',{type:'button',class:'btn line sm',text:'Остановить',onclick:function(){u.stopped=true;u.xs.forEach(function(x){try{x.abort();}catch(e){}});}});
+  var acts=el('div',{class:'up-acts'});
+  head.appendChild(el('div',{},[title,info]));head.appendChild(acts);acts.appendChild(stop);
+  var grid=el('div',{class:'up-grid'});
+  u.node=el('div',{class:'card up'},[head,bar,grid]);
+  u.jobs.forEach(function(j){
+    j.th=el('div',{class:'up-th'},[el('span',{text:(j.f.name.split('.').pop()||'').toUpperCase()})]);
+    j.lab=el('small',{text:'в очереди'});
+    j.pb=el('div',{class:'upbar sm'},[el('i')]);
+    j.node=el('div',{class:'up-it wait',title:j.f.name},[j.th,el('div',{class:'up-nm',text:j.f.name}),j.pb,j.lab]);
+    grid.appendChild(j.node);
+  });
+  UP=u;
+  function sum(){
+    var done=0,err=0,prog=0,bytes=0;u.jobs.forEach(function(j){if(j.st==='ok'){done++;prog+=1;bytes+=j.res.bytes||0;}else if(j.st==='err')err++;else if(j.st==='up'||j.st==='prep')prog+=j.k;});
+    var n=u.jobs.length,left=n-done-err;
+    bar.firstChild.style.width=(prog/n*100).toFixed(1)+'%';
+    title.textContent=u.running?(u.stopped?'Останавливаю…':'Загружаю фото: '+done+' из '+n):(u.stopped?'Загрузка остановлена: '+done+' из '+n:'Готово: загружено '+done+' из '+n);
+    var el2=(Date.now()-u.t0)/1000,parts=[];
+    if(err)parts.push('ошибок: '+err);
+    if(u.running&&!u.stopped&&prog>0.3)parts.push('осталось '+fmtLeft(el2/prog*(n-prog)));
+    if(u.running&&left)parts.push('в очереди: '+left);
+    if(bytes)parts.push('отправлено '+fmtMB(bytes));
+    info.textContent=parts.join(' · ');
+  }
+  function paintJob(j){
+    j.node.className='up-it '+j.st;
+    j.pb.firstChild.style.width=(j.st==='ok'?100:j.k*100).toFixed(0)+'%';
+    j.lab.textContent=j.st==='wait'?(u.stopped?'не загружено':'в очереди'):j.st==='prep'?'готовлю…':j.st==='up'?'загружаю '+Math.round(j.k*100)+'%':j.st==='ok'?'✓ загружено':'ошибка: '+j.err;
+    sum();
+  }
+  function run(j){
+    j.st='prep';j.k=0;j.err='';paintJob(j);
+    return makePhoto(j.f,triple,{stage:function(t){j.st=t;j.k=t==='up'?.1:.03;paintJob(j);},prog:function(k){j.k=.1+k*.9;paintJob(j);},thumb:function(url){j.th.style.backgroundImage='url("'+url+'")';j.th.textContent='';}},u.xs)
+      .then(function(r){j.st='ok';j.res=r;paintJob(j);},function(e){j.st=u.stopped?'wait':'err';j.err=e.message;paintJob(j);});
+  }
+  function worker(){if(u.stopped)return Promise.resolve();var j=u.jobs.filter(function(x){return x.st==='wait'&&!x.taken;})[0];if(!j)return Promise.resolve();j.taken=1;return run(j).then(worker);}
+  function finish(){
+    u.running=false;u.xs=[];
+    var added=0;u.jobs.forEach(function(j){if(j.st==='ok'&&!j.added){var it=JSON.parse(JSON.stringify(s.blank));it.img=j.res.img;if(triple){it.thumb=j.res.thumb;it.max=j.res.max;it.ar=j.res.ar;}arr.push(it);j.added=1;added++;}});
+    if(added)setDirty(true);
+    acts.textContent='';
+    var bad=u.jobs.filter(function(j){return j.st!=='ok';});
+    if(bad.length)acts.appendChild(el('button',{type:'button',class:'btn line sm',text:'Догрузить остальные ('+bad.length+')',onclick:function(){again(bad);}}));
+    if(dirty)acts.appendChild(el('button',{type:'button',class:'btn sm',text:'Сохранить',onclick:function(){$('saveBtn').click();}}));
+    acts.appendChild(el('button',{type:'button',class:'btn line sm',text:'Закрыть',onclick:function(){if(UP===u)UP=null;u.node.remove();}}));
+    sum();render();
+    toast(added?'Добавлено фото: '+added+' — не забудьте сохранить':'Фото не добавлены');
+  }
+  function again(list){
+    u.running=true;u.stopped=false;u.t0=Date.now();acts.textContent='';acts.appendChild(stop);
+    list.forEach(function(j){j.st='wait';j.taken=0;j.k=0;paintJob(j);});
+    go();
+  }
+  function go(){var w=[];for(var i=0;i<par;i++)w.push(worker());Promise.all(w).then(finish);}
+  sum();render();go();
+}
+
 function objCard(obj,fields,title,hint){var g=el('div',{class:'grid'});fields.forEach(function(f){g.appendChild(field(obj,f));});return el('div',{class:'card'},[title?el('h3',{class:'card-t',text:title}):null,hint?el('p',{class:'hint sm',text:hint}):null,g]);}
 function visCard(k,label){
   var cb=el('input',{type:'checkbox'});cb.checked=String(data.visible[k]||'')==='1';
@@ -465,16 +581,12 @@ function listBlock(s,arr,fields){
   if(s.multi){
     var mf=el('input',{type:'file',accept:'image/*',multiple:''});mf.style.display='none';
     var ml=el('label',{class:'btn',style:'cursor:pointer'},['Загрузить несколько фото',mf]);
-    mf.addEventListener('change',function(){
-      var files=[].slice.call(mf.files);if(!files.length)return;var done=0;
-      ml.firstChild.textContent='Загружаю… 0 из '+files.length;
-      files.reduce(function(p,f){return p.then(function(){return shrink(f,2400,'image/jpeg').then(function(b){return fetch('/api/admin/image',{method:'POST',headers:{'content-type':'image/jpeg'},body:b,credentials:'same-origin'});})
-        .then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.error);var it=JSON.parse(JSON.stringify(s.blank));it.img=j.url;arr.push(it);done++;ml.firstChild.textContent='Загружаю… '+done+' из '+files.length;});})
-        .catch(function(e){toast(f.name+': '+e.message);});});},Promise.resolve())
-        .then(function(){setDirty(true);render();toast('Загружено фото: '+done+' — не забудьте сохранить');});
-    });
+    mf.addEventListener('change',function(){var files=[].slice.call(mf.files);mf.value='';if(!files.length)return;
+      if(UP&&UP.running){toast('Дождитесь, пока закончится текущая загрузка');return;}
+      startUpload(files,arr,s);});
     add.appendChild(ml);
   }
+  if(UP&&UP.arr===arr)box.appendChild(UP.node);
   box.appendChild(add);
   return box;
 }
