@@ -762,11 +762,14 @@ async function renderSite(env, override, lang, origin, preview) {
     ? gigs.slice(0, 12).map((g) => {
       const tk = safeUrl(g.tickets_url);
       const where = [g.city, g.venue].map(plain).filter(Boolean);
-      const sub = [where.length > 1 ? where.slice(1).join(', ') : '', g.time, g.note].map(plain).filter(Boolean).join(' · ');
+      const sub = [where.length > 1 ? where.slice(1).join(', ') : '', g.time, g.price, g.note].map(plain).filter(Boolean).join(' · ');
+      // адрес — ссылкой на карту
+      const adr = plain(g.address);
+      const map = adr ? 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent([plain(g.venue), adr, plain(g.city)].filter(Boolean).join(', ')) : '';
       const pp = safeUrl(g.poster);
       const alt = esc(['Error Noir', day(g.date), where.join(', ')].filter(Boolean).join(' · '));
       const anyP = gigs.slice(0, 12).some((x) => safeUrl(x.poster));
-      return '<li' + (anyP ? ' class="hp"' : '') + '>' + (pp ? '<button type="button" class="gp" data-card="' + esc(pp) + '" aria-label="' + alt + '"><img src="' + esc(pp) + '" alt="' + alt + '" loading="lazy"></button>' : (anyP ? '<span class="gp0"></span>' : '')) + '<time>' + esc(day(g.date)) + '</time><span class="gw">' + esc(where[0] || '') + (sub ? '<i>' + esc(sub) + '</i>' : '') + '</span>' +
+      return '<li' + (anyP ? ' class="hp"' : '') + '>' + (pp ? '<button type="button" class="gp" data-card="' + esc(pp) + '" aria-label="' + alt + '"><img src="' + esc(pp) + '" alt="' + alt + '" loading="lazy"></button>' : (anyP ? '<span class="gp0"></span>' : '')) + '<time>' + esc(day(g.date)) + '</time><span class="gw">' + esc(where[0] || '') + (sub ? '<i>' + esc(sub) + '</i>' : '') + (adr ? '<a class="gad" href="' + esc(map) + '" target="_blank" rel="noopener">' + esc(adr) + ' ↗</a>' : '') + '</span>' +
         (tk ? '<a class="gtk" href="' + esc(tk) + '"' + ext(tk) + '>' + esc(plain(g.tickets_label) || plain(c.live.tickets)) + '</a>' : '') + '</li>';
     }).join('')
     : [[c.live.empty_title, c.live.empty_text], [c.live.ask_title, c.live.ask_text]].filter((x) => plain(x[0]))
@@ -861,7 +864,8 @@ async function renderSite(env, override, lang, origin, preview) {
   const sameAs = ['instagram', 'youtube', 'telegram_channel', 'tiktok', 'bandcamp', 'facebook'].map((x) => safeUrl(k[x])).filter(Boolean);
   const group = { '@type': 'MusicGroup', '@id': origin + '/#band', name: 'Error Noir', url: origin + (lang === 'ru' ? '/ru' : '/'), logo: origin + '/media/logo.webp', image: v['seo.image'].replace(/&amp;/g, '&'), description: plain(c.seo.desc), genre: ['Alternative rock', 'Psychedelic rock', 'Grunge', 'Trip hop'], sameAs };
   const events = (show.live ? gigs : []).slice(0, 10).map((g) => {
-    const ev = { '@type': 'MusicEvent', name: 'Error Noir' + (plain(g.city) ? ' — ' + plain(g.city) : ''), startDate: g.date + (/^\d{2}:\d{2}$/.test(g.time) ? 'T' + g.time + ':00+04:00' : ''), eventStatus: 'https://schema.org/EventScheduled', eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode', performer: { '@id': origin + '/#band' }, location: { '@type': 'Place', name: plain(g.venue || g.city), address: plain(g.city) } };
+    const ev = { '@type': 'MusicEvent', name: 'Error Noir' + (plain(g.city) ? ' — ' + plain(g.city) : ''), startDate: g.date + (/^\d{2}:\d{2}$/.test(g.time) ? 'T' + g.time + ':00+04:00' : ''), eventStatus: 'https://schema.org/EventScheduled', eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode', performer: { '@id': origin + '/#band' }, location: { '@type': 'Place', name: plain(g.venue || g.city), address: [plain(g.address), plain(g.city)].filter(Boolean).join(', ') } };
+    if (/free|бесплат|свободн/i.test(plain(g.price))) ev.isAccessibleForFree = true;
     if (safeUrl(g.tickets_url)) ev.offers = { '@type': 'Offer', url: safeUrl(g.tickets_url), availability: 'https://schema.org/InStock' };
     return ev;
   });
