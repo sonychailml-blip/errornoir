@@ -26,7 +26,8 @@ const UI = {
 
 // Берёт русский вариант поля (key_ru), если он заполнен; иначе английский.
 function localize(val, lang) {
-  if (Array.isArray(val)) return val.map((x) => localize(x, lang));
+  // элементы списков, скрытые в админке (off: '1'), на сайт не попадают, но остаются в содержимом
+  if (Array.isArray(val)) return val.filter((x) => !(x && typeof x === 'object' && x.off === '1')).map((x) => localize(x, lang));
   if (val && typeof val === 'object') {
     const out = {};
     for (const k of Object.keys(val)) {
