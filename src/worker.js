@@ -449,11 +449,11 @@ async function renderPressKit(env, lang, origin) {
     ? own.map((x) => {
       const img = safeUrl(x.img), orig = safeUrl(x.orig);
       const meta = [plain(x.caption) ? rt(x.caption) : '', plain(x.credit) ? esc(plain(p.credit_label) ? plain(p.credit_label) + ' ' : '') + rt(x.credit) : ''].filter(Boolean).join(' · ');
-      return '<figure><a href="' + esc(img) + '" target="_blank" rel="noopener" style="background-image:' + cssUrl(img) + '" aria-label="' + esc(plain(x.caption) || 'Error Noir') + '"></a>' +
+      return '<figure><a href="' + esc(img) + '" target="_blank" rel="noopener" aria-label="' + esc(plain(x.caption) || 'Error Noir') + '"><img src="' + esc(img) + '" alt="' + esc(plain(x.caption) || 'Error Noir') + '" loading="lazy"></a>' +
         (meta || orig ? '<figcaption>' + meta + (orig && plain(p.download) ? '<a class="dl" href="' + esc(orig) + '" download>' + esc(plain(p.download)) + ' ↓</a>' : '') + '</figcaption>' : '') + '</figure>';
     }).join('')
     : (p.photos_fallback === '' ? [] : [c.hero.photo_wide, c.hero.photo_tall, c.band.photo]).map(safeUrl).filter(Boolean)
-      .filter((x, i, a) => a.indexOf(x) === i).map((x) => '<figure><a href="' + esc(x) + '" target="_blank" rel="noopener" style="background-image:' + cssUrl(x) + '" aria-label="Error Noir"></a></figure>').join('');
+      .filter((x, i, a) => a.indexOf(x) === i).map((x) => '<figure><a href="' + esc(x) + '" target="_blank" rel="noopener" aria-label="Error Noir"><img src="' + esc(x) + '" alt="Error Noir" loading="lazy"></a></figure>').join('');
   const L = (n, href, text) => '<a href="' + esc(href) + '" target="_blank" rel="noopener">' + icon(n) + '<span>' + esc(text) + '</span></a>';
   const links = [['Instagram', 'instagram'], ['YouTube', 'youtube'], ['TikTok', 'tiktok'], ['Bandcamp', 'bandcamp'], ['Telegram', 'telegram_channel'], ['Facebook', 'facebook']]
     .filter((x) => safeUrl(k[x[1]])).map((x) => L(x[0], safeUrl(k[x[1]]), x[1] === 'telegram_channel' ? t.tg_channel : x[0]));
